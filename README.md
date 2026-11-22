@@ -13,3 +13,4 @@ Machine Learning, Fall 2026
 - [From co-occurrences to word embeddings](https://new-college-of-florida.github.io/ml-2026f/ppmi-svd/)
 - [Predict the next word with a tiny neural network](https://new-college-of-florida.github.io/ml-2026f/next-word/)
 - [From dictionaries to a POS tagger](https://new-college-of-florida.github.io/ml-2026f/scikit-pos-tagger/)
+- [Current events: The Riemann Hypothesis and AI](https://new-college-of-florida.github.io/ml-2026f/riemann-ai/)
