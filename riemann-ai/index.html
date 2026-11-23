@@ -100,6 +100,7 @@ button.pill.on,button.pill:hover{border-color:var(--gold);color:var(--gold2)}
 ul.tight{margin:.3rem 0;padding-left:1.2rem} ul.tight li{margin:.3rem 0}
 .src li{font-size:.9rem;line-height:1.4;margin:.25rem 0}
 .verdict blockquote{font-size:clamp(.95rem,1.2vw,1.1rem);margin:.6rem 0;padding:.6rem 1rem}.verdict .panel p{margin:.4rem 0}.verdict h2{margin-bottom:.8rem}
+.bio li{font-size:clamp(.85rem,1.05vw,1rem);line-height:1.45}
 .title-bg{position:absolute;inset:0;opacity:.18;pointer-events:none}
 </style>
 </head>
@@ -267,6 +268,34 @@ ul.tight{margin:.3rem 0;padding-left:1.2rem} ul.tight li{margin:.3rem 0}
   <div class="tl" id="timeline"></div>
   <ul class="tl-list" id="timelineList"></ul>
   <div class="legend"><span><i style="background:var(--ai)"></i>AI-assisted proof</span><span><i style="background:var(--human)"></i>“All human” proof</span><span><i style="background:var(--gold)"></i>Community &amp; checking</span><span>· click a card to jump</span></div>
+</section>
+
+<!-- 7b WHO IS LEVENT -->
+<section class="slide" data-title="Who is Levent Alpöge?">
+  <div class="kicker"><span class="ai">AI-assisted</span> · meet the protagonist</div>
+  <h2>Who is Levent Alpöge?</h2>
+  <div class="grid" style="grid-template-columns:.62fr 1fr 1.25fr">
+    <div><figure class="shot" style="margin:0;background:#151515" data-full="img/levent-profile.png"><img src="img/levent-profile.png" alt="Alpöge's X profile" style="height:auto;max-height:min(58vh,560px);object-fit:contain"></figure><p class="small muted" style="margin:.5rem 0 0">@__alpoge__ on X, posing next to Alan Turing</p></div>
+    <div>
+      <ul class="tight bio" style="padding-left:1rem">
+        <li><b>Born 1992</b>, Long Island, NY. Asteroid <i>25898 Alpöge</i> is named after him (a perk of being an Intel Science Talent Search finalist).</li>
+        <li><b>Harvard 2014</b>: math AB + physics AM, summa cum laude; Morgan Prize for undergraduate research. Then Cambridge as a Churchill Scholar.</li>
+        <li><b>Princeton PhD 2020</b> under Fields Medalist Manjul Bhargava: <i>Points on Curves</i>.</li>
+        <li><b>Harvard Society of Fellows</b> 2021–25. Showed (with Bhargava &amp; Shnidman) that at most ~5/6 of integers are a sum of two rational cubes.</li>
+        <li>Then <b>Anthropic</b>, and a summer of announcements with Claude (per Wikipedia): Jacobian conjecture (Jul), a Hadamard matrix of order 668 (Aug), a Carathéodory counterexample (Aug), Euler blow-up (Aug).</li>
+      </ul>
+      <blockquote class="ai" style="font-size:1rem">idiot. cuda og, harvard val, morgan prize, society of fellows, 1 hilbert problem so far…<cite>His X bio. “1 Hilbert problem”: RH is Hilbert’s 8th.</cite></blockquote>
+    </div>
+    <div class="stack">
+      <div><figure class="shot" style="margin:0;background:#000" data-full="img/levent-tweet-jacobian.png"><img src="img/levent-tweet-jacobian.png" alt="Jacobian conjecture tweet" style="height:auto"></figure><p class="small muted" style="margin:.4rem 0 0">July 2026, all lowercase. 40 million views. (“fable” = Claude Fable.)</p></div>
+      <div class="panel small">
+        <h3>An 87-year-old conjecture, killed in one tweet</h3>
+        <p style="font-size:.95rem;margin:.3rem 0">The <b>Jacobian conjecture</b> (Keller, 1939): if a polynomial map stretches space by the same nonzero factor everywhere, it can be undone, so no two points land on the same spot.</p>
+        <p style="font-size:.95rem;margin:.3rem 0">The tweet gives a map ℂ³ → ℂ³ with stretch factor −2 everywhere that sends <b>three different points</b> to (−¼, 0, 0). So the conjecture is false (in 3+ dimensions).</p>
+        <p style="font-size:.95rem;margin:.3rem 0;color:var(--ok)">✓ We checked it ourselves in sympy: determinant = −2, and all three points map to (−¼, 0, 0). Students can too, in ten lines of Python.</p>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- 8 ALPOGE BACKSTORY -->
@@ -704,18 +733,18 @@ let actx;document.getElementById('playZeros').onclick=()=>{actx=actx||new (windo
 (function(){
   // hours since 20 Nov 00:00 UTC
   const ev=[
-    {t:12.85,c:'ai',s:9,h:'12:50 · 20 Nov',x:'Alpöge posts remark.pdf + 17M-line Lean proof'},
-    {t:13.5,c:'ai',s:10,h:'20 Nov',x:'Tao: Euler, Navier–Stokes and GRH roundup',d:1},
-    {t:14.8,c:'co',s:11,h:'14:47 · 20 Nov',x:'Lean community opens a verification repo'},
-    {t:18.3,c:'hu',s:12,h:'≈18:19 · 20 Nov',x:'Vakil: Masullo’s 940-page “all human” proof',d:1},
-    {t:18.7,c:'co',s:16,h:'18:43 · 20 Nov',x:'McCorvie starts the Lean formalization'},
-    {t:21.8,c:'co',s:14,h:'21:50 · 20 Nov',x:'Naslund + GPT: “the problem at the prime 2”',d:1},
-    {t:26,c:'hu',s:14,h:'≈02:00 · 21 Nov',x:'Vakil update: AI-assisted readers report problems'},
-    {t:29.2,c:'co',s:14,h:'05:12 · 21 Nov',x:'Issue #2469: key step on p. 520 unsupported',d:1},
-    {t:32.4,c:'co',s:15,h:'08:23 · 21 Nov',x:'Audit: “does not prove GRH as written”'},
-    {t:37.9,c:'ai',s:11,h:'21 Nov',x:'Lean & Mathlib: “statement and proof … correct”',d:1},
-    {t:56,c:'co',s:17,h:'22 Nov',x:'Baez explains Masullo’s strategy and its problems'},
-    {t:66,c:'co',s:16,h:'22 Nov evening',x:'~6,100 Lean theorems proved, ~580 errata, repair underway',d:1},
+    {t:12.85,c:'ai',s:10,h:'12:50 · 20 Nov',x:'Alpöge posts remark.pdf + 17M-line Lean proof'},
+    {t:13.5,c:'ai',s:11,h:'20 Nov',x:'Tao: Euler, Navier–Stokes and GRH roundup',d:1},
+    {t:14.8,c:'co',s:12,h:'14:47 · 20 Nov',x:'Lean community opens a verification repo'},
+    {t:18.3,c:'hu',s:13,h:'≈18:19 · 20 Nov',x:'Vakil: Masullo’s 940-page “all human” proof',d:1},
+    {t:18.7,c:'co',s:17,h:'18:43 · 20 Nov',x:'McCorvie starts the Lean formalization'},
+    {t:21.8,c:'co',s:15,h:'21:50 · 20 Nov',x:'Naslund + GPT: “the problem at the prime 2”',d:1},
+    {t:26,c:'hu',s:15,h:'≈02:00 · 21 Nov',x:'Vakil update: AI-assisted readers report problems'},
+    {t:29.2,c:'co',s:15,h:'05:12 · 21 Nov',x:'Issue #2469: key step on p. 520 unsupported',d:1},
+    {t:32.4,c:'co',s:16,h:'08:23 · 21 Nov',x:'Audit: “does not prove GRH as written”'},
+    {t:37.9,c:'ai',s:12,h:'21 Nov',x:'Lean & Mathlib: “statement and proof … correct”',d:1},
+    {t:56,c:'co',s:18,h:'22 Nov',x:'Baez explains Masullo’s strategy and its problems'},
+    {t:66,c:'co',s:17,h:'22 Nov evening',x:'~6,100 Lean theorems proved, ~580 errata, repair underway',d:1},
   ];
   const tl=document.getElementById('timeline'),list=document.getElementById('timelineList');const n=ev.length;const pos=i=>5+i*(90/(n-1));
   tl.innerHTML='<div class="tl-axis"></div>';
