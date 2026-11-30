@@ -14,3 +14,4 @@ Machine Learning, Fall 2026
 - [Predict the next word with a tiny neural network](https://new-college-of-florida.github.io/ml-2026f/next-word/)
 - [From dictionaries to a POS tagger](https://new-college-of-florida.github.io/ml-2026f/scikit-pos-tagger/)
 - [Current events: The Riemann Hypothesis and AI](https://new-college-of-florida.github.io/ml-2026f/riemann-ai/)
+- [Final quiz walkthrough](https://new-college-of-florida.github.io/ml-2026f/finalquiz/)
