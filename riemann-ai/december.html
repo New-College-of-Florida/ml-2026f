@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Couple in December</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1116; --bg2:#151a22; --panel:#1b212b; --line:#2a3240;
+  --ink:#e9e4d8; --muted:#9aa3b2; --gold:#e5b454; --gold2:#f3d58c;
+  --ai:#7cc4ff; --human:#f08a6a; --ok:#79d39a; --bad:#ef6b6b;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+a{color:var(--gold2)}
+.deck{position:relative;height:100%;width:100%}
+.slide{position:absolute;inset:0;padding:5vh 6vw 9vh;display:none;flex-direction:column;overflow-y:auto;
+  background:radial-gradient(1200px 600px at 85% -10%,rgba(229,180,84,.08),transparent 60%),var(--bg)}
+.slide.active{display:flex;animation:in .45s ease}
+.noanim .slide.active{animation:none}
+@keyframes in{from{opacity:.001;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kicker{font:600 .8rem/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.9rem}
+.kicker .ai{color:var(--ai)} .kicker .hu{color:var(--human)}
+h1{font:800 clamp(2.4rem,5.6vw,5rem)/1.02 var(--serif);margin:0 0 1rem;letter-spacing:-.01em}
+h2{font:600 clamp(1.7rem,3.2vw,2.8rem)/1.1 var(--serif);margin:0 0 1.2rem}
+h3{font:600 1.15rem/1.3 var(--sans);margin:0 0 .5rem;color:var(--gold2)}
+p,li{font-size:clamp(1rem,1.35vw,1.2rem);line-height:1.55;color:var(--ink)}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.grid{display:grid;gap:2.2rem;flex:1;min-height:0}
+.g2{grid-template-columns:1.05fr 1fr}
+.g2r{grid-template-columns:1fr 1.15fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.g2,.g2r,.g3{grid-template-columns:1fr}.slide{padding:4vh 16px 12vh}}
+blockquote{margin:1rem 0;padding:.9rem 1.2rem;border-left:3px solid var(--gold);background:rgba(229,180,84,.06);
+  font:400 clamp(1.05rem,1.5vw,1.35rem)/1.45 var(--serif);font-style:italic}
+blockquote.ai{border-color:var(--ai);background:rgba(124,196,255,.06)}
+blockquote.hu{border-color:var(--human);background:rgba(240,138,106,.07)}
+blockquote cite{display:block;margin-top:.5rem;font:500 .85rem var(--sans);font-style:normal;color:var(--muted)}
+.shot{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in;
+  box-shadow:0 18px 50px rgba(0,0,0,.45);transition:transform .2s}
+.shot:hover{transform:translateY(-3px)}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:.45rem .7rem;font:500 .78rem var(--sans);
+  background:linear-gradient(transparent,rgba(10,12,16,.92));color:#ddd}
+.stack{display:flex;flex-direction:column;gap:1rem;min-height:0}
+.shots2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.h-tall{height:min(62vh,640px)} .h-mid{height:min(40vh,420px)} .h-sm{height:min(28vh,300px)}
+.stats{display:flex;flex-wrap:wrap;gap:1rem;margin:.8rem 0 1rem}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.7rem 1rem;min-width:8.5rem}
+.stat b{display:block;font:800 1.7rem/1.1 var(--serif);color:var(--gold2)}
+.stat span{font-size:.82rem;color:var(--muted)}
+.tag{display:inline-block;font:600 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:.2rem .5rem;border-radius:4px;margin-right:.3rem}
+.tag.ai{background:rgba(124,196,255,.15);color:var(--ai)} .tag.hu{background:rgba(240,138,106,.15);color:var(--human)}
+.tag.ok{background:rgba(121,211,154,.15);color:var(--ok)} .tag.bad{background:rgba(239,107,107,.15);color:var(--bad)}
+.when{font:600 .95rem var(--mono);color:var(--muted);margin-bottom:.4rem}
+pre{font:400 clamp(.72rem,.95vw,.88rem)/1.5 var(--mono);background:#0a0d12;border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;overflow-x:auto;color:#cfd6e2;margin:0}
+pre .k{color:#c792ea} pre .c{color:#6b7891} pre .t{color:var(--gold2)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.3rem}
+canvas,svg.chart{width:100%;display:block}
+.ctrl{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:.6rem 0;font-size:.95rem;color:var(--muted)}
+.ctrl input[type=range]{flex:1;min-width:160px;accent-color:var(--gold)}
+button.pill{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:.4rem .9rem;font:500 .9rem var(--sans);cursor:pointer}
+button.pill.on,button.pill:hover{border-color:var(--gold);color:var(--gold2)}
+.formula{font:400 clamp(1.2rem,2vw,1.8rem)/1.6 var(--serif);text-align:center;margin:.6rem 0}
+.portraits{display:flex;gap:1rem;flex-wrap:wrap}
+.portrait{width:clamp(90px,10vw,140px);text-align:center;font-size:.8rem;color:var(--muted)}
+.portrait img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;filter:sepia(.25);border:1px solid var(--line)}
+/* timeline */
+.tl{position:relative;margin:1rem 0;flex:1;min-height:460px}
+.tl-axis{position:absolute;left:0;right:0;top:50%;height:2px;background:var(--line)}
+.tl-day{position:absolute;top:calc(50% + 10px);font:600 .78rem var(--mono);color:var(--muted);transform:translateX(-50%)}
+.tl-tick{position:absolute;top:calc(50% - 6px);width:1px;height:14px;background:var(--line)}
+.ev{position:absolute;width:min(14vw,180px);transform:translateX(-50%);cursor:pointer;text-align:left}
+.ev .dot{position:absolute;left:50%;width:14px;height:14px;border-radius:50%;transform:translateX(-50%);border:2px solid var(--bg)}
+.ev.up{bottom:calc(50% + 18px)} .ev.down{top:calc(50% + 34px)}
+.ev .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.5rem .6rem;font-size:.82rem;line-height:1.35;transition:.2s}
+.ev:hover .card{border-color:var(--gold)}
+.ev .card b{display:block;font:600 .72rem var(--mono);color:var(--muted);margin-bottom:.15rem}
+.ev.ai .card{border-top:3px solid var(--ai)} .ev.hu .card{border-top:3px solid var(--human)} .ev.co .card{border-top:3px solid var(--gold)}
+.ev.up .stem{position:absolute;left:50%;top:100%;width:1px;background:var(--line)}
+.ev.down .stem{position:absolute;left:50%;bottom:100%;width:1px;background:var(--line)}
+@media (max-width:900px){.tl{display:none}.tl-list{display:block!important}}
+.tl-list{display:none}
+/* chrome */
+.nav{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:.8rem;padding:0 1.2rem;
+  background:rgba(14,17,22,.92);border-top:1px solid var(--line);z-index:5;font-size:.85rem;color:var(--muted)}
+.nav button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:.25rem .7rem;cursor:pointer}
+.nav .bar{flex:1;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.nav .bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.nav select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.2rem;max-width:40vw}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:flex-start;justify-content:center;z-index:10;overflow:auto;cursor:zoom-out;padding:3vh 2vw}
+.lightbox.on{display:flex}
+.lightbox img{max-width:min(1400px,96vw);border-radius:8px}
+.legend{display:flex;gap:1.2rem;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:.35rem;vertical-align:-1px}
+ul.tight{margin:.3rem 0;padding-left:1.2rem} ul.tight li{margin:.3rem 0}
+.src li{font-size:.9rem;line-height:1.4;margin:.25rem 0}
+.verdict blockquote{font-size:clamp(.95rem,1.2vw,1.1rem);margin:.6rem 0;padding:.6rem 1rem}.verdict .panel p{margin:.4rem 0}.verdict h2{margin-bottom:.8rem}
+.bio li{font-size:clamp(.85rem,1.05vw,1rem);line-height:1.45}
+.title-bg{position:absolute;inset:0;opacity:.18;pointer-events:none}
+
+ol.tight{margin:.3rem 0} ol.tight li{margin:.2rem 0}
+.title-bg{width:100%;height:100%}
+code{font-family:var(--mono);font-size:.9em;color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- 0 TITLE -->
+<section class="slide" data-title="Title" style="justify-content:center">
+  <canvas class="title-bg" id="titleAbc"></canvas>
+  <div style="position:relative;max-width:1000px">
+    <div class="kicker">7 – 8 December 2026 · a sequel, told for students</div>
+    <h1>…And a Couple in December</h1>
+    <p style="font:400 clamp(1.2rem,2vw,1.7rem)/1.4 var(--serif);color:var(--gold2);margin:0 0 1.6rem">
+      Seventeen days after the Riemann Hypothesis, Levent Alpöge says that he, an unnamed colleague and Claude have proved the <i>abc</i> conjecture, along with half a shelf of number theory’s other famous open problems. This time, though, only the statements have been released.</p>
+    <div class="legend"><span><i style="background:var(--ai)"></i>The claim (Alpöge + colleague + Claude)</span><span><i style="background:var(--gold)"></i>Background mathematics</span><span><i style="background:var(--human)"></i>What is (not yet) checked</span></div>
+    <p class="muted small" style="margin-top:2.5rem">Use ← → or space to move · click any screenshot to enlarge · background: every sum <i>a</i> + <i>b</i> = <i>c</i> with no common factors and <i>c</i> ≤ 1,500. Gold dots are the rare “abc hits” (see slide 5).</p>
+  </div>
+</section>
+
+<!-- 1 RECAP -->
+<section class="slide" data-title="Previously: three days in November">
+  <div class="kicker">Previously</div>
+  <h2>Previously: three days in November</h2>
+  <div class="grid g2">
+    <div>
+      <p>On <b>20 November</b>, Alpöge posted a four-page note and a <b>17-million-line Lean proof</b> of the (Generalized) Riemann Hypothesis, found with Claude. Within a day, the Lean and Mathlib communities had re-checked it with independent kernels and certified that “both the statement and the proof … are correct.”</p>
+      <p>The same afternoon, a 940-page “all human” proof by Alessandro Masullo appeared. AI-assisted readers found serious gaps in it within hours.</p>
+      <h3 style="margin-top:1rem">Since then</h3>
+      <ul class="tight">
+        <li><b>25 Nov</b>: a much shorter Lean proof of RH, about 76,000 lines instead of 17 million.</li>
+        <li>The footnote about a “250,000-page” written proof? “250,000+ pages was a joke guys!”</li>
+        <li><b>2 Dec</b>: the Clay Institute has not yet decided on its $1M prize. Its rules “were drawn up in a pre-AI era,” says its president, Martin Bridson; “the conversations are ongoing.”</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <figure class="shot h-mid" style="margin:0" data-full="img/sciam-alpoge.jpg"><img src="img/sciam-alpoge.jpg" alt="Scientific American headline on Alpöge's proof"><figcaption>Scientific American, 20 Nov 2026 (see the November deck)</figcaption></figure>
+      <figure class="shot h-sm" style="margin:0" data-full="img/lean-statement.jpg"><img src="img/lean-statement.jpg" alt="Lean community joint statement"><figcaption>21 Nov: the Lean &amp; Mathlib joint statement certifying the proof</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 2 THE POST -->
+<section class="slide" data-title="7 Dec: the post">
+  <div class="kicker"><span class="ai">The claim</span> · Mon 7 Dec, 18:21 ET (23:21 UTC)</div>
+  <h2>“a couple days after grh …”</h2>
+  <div class="grid g2r">
+    <div>
+      <p>An all-lowercase post on X, in Alpöge’s usual style. It lists eight items, some with “…” meaning “and the usual consequences”:</p>
+      <ol class="tight" style="padding-left:1.4rem">
+        <li><b>abc</b> (over number fields, uniform, optimal to first order, Szpiro …)</li>
+        <li><b>effective Roth</b> (subspace …)</li>
+        <li><b>effective Mordell</b> (Shafarevich …)</li>
+        <li><b>Vojta</b> (Bombieri–Lang …)</li>
+        <li><b>effective Zilber–Pink</b> for all mixed Shimura varieties</li>
+        <li>a plausible candidate notion of <b>absolute shtuki</b></li>
+        <li>a <b>new proof of ERH, Artin, Dedekind</b></li>
+        <li>corollaries “further afield, e.g. <b>Skolem decidability</b>”</li>
+      </ol>
+      <blockquote class="ai">the key thing searched for and eventually found was the right definition, at which point everything was ready. … personally it feels like finally being able to meet the integers for the first time.<cite>Levent Alpöge, 7 Dec 2026</cite></blockquote>
+      <p class="small muted">The next slides explain what each of these means, starting from zero. Spoiler: items 1–4 are among the most famous open problems in number theory, and number 1 has a dramatic history.</p>
+    </div>
+    <figure class="shot h-tall" style="margin:0" data-full="img/levent-tweet-abc.png"><img src="img/levent-tweet-abc.png" alt="Alpöge's post on X"><figcaption>@__alpoge__ on X: 5.9 million views in 16 hours</figcaption></figure>
+  </div>
+</section>
+
+<!-- 3 MAP -->
+<section class="slide" data-title="A map of the claims">
+  <div class="kicker">Overview · how the claims fit together</div>
+  <h2>One family of problems</h2>
+  <div class="grid g2r">
+    <div>
+      <p>The list looks like a grab-bag, but most of it is one family. Number theorists have long known that these conjectures <b>imply one another</b>: prove the one at the top and those beneath it follow.</p>
+      <p>At the top sits <b>Vojta’s conjecture</b> (1987). Below it are <b>abc</b>, <b>Bombieri–Lang</b>, and the theorems of <b>Roth</b> and <b>Faltings</b> (Mordell), all about <i>whole-number and fractional solutions of equations</i>.</p>
+      <p>The second cluster, ERH, Artin and Dedekind, belongs to the Riemann Hypothesis world of the November deck.</p>
+      <p>Alpöge says one new <b>definition</b> unlocked all of it at once. That is exactly what you would hope for if the family really shares one hidden root.</p>
+      <div class="legend" style="margin-top:1rem"><span><i style="background:var(--gold)"></i>open problem until now</span><span><i style="background:var(--ok)"></i>already a theorem, but “ineffective” (slide 10)</span></div>
+    </div>
+    <div class="panel"><svg class="chart" id="mapChart" viewBox="0 0 640 470"></svg>
+      <p class="small muted">Arrows mean “implies”: Elkies (abc ⇒ Mordell, 1991), Bombieri (abc ⇒ Roth, 1994), Granville–Stark (uniform abc ⇒ no “Siegel zeros”, 2000), Caporaso–Harris–Mazur (Bombieri–Lang ⇒ uniform bounds, 1997). Click a box to jump to its slide.</p></div>
+  </div>
+</section>
+
+<!-- 4 ABC -->
+<section class="slide" data-title="Part I · a + b = c">
+  <div class="kicker">Part I · The abc conjecture</div>
+  <h2>The simplest equation there is: <i>a</i> + <i>b</i> = <i>c</i></h2>
+  <div class="grid g2">
+    <div>
+      <p>Take whole numbers <i>a</i> + <i>b</i> = <i>c</i> with no common factor. Now look at the primes that divide <i>a</i>, <i>b</i> or <i>c</i>, and multiply each one only <b>once</b>. That product is the <b>radical</b>, rad(<i>abc</i>).</p>
+      <div class="formula">5 + 27 = 32 &nbsp;→&nbsp; 5 · 3³ · 2⁵ &nbsp;→&nbsp; rad = 5·3·2 = 30</div>
+      <p>Usually rad(<i>abc</i>) is much bigger than <i>c</i>. But when <i>a</i>, <i>b</i> and <i>c</i> are built from <b>high powers of a few small primes</b>, rad can drop below <i>c</i>. Then we have a rare “abc hit”: here 30 &lt; 32.</p>
+      <p>The <b>quality</b> <i>q</i> = log <i>c</i> / log rad(<i>abc</i>) measures how extreme a hit is. The record, found by Eric Reyssat, is</p>
+      <div class="formula">2 + 3¹⁰·109 = 23⁵ &nbsp;&nbsp; <span class="muted" style="font-size:.7em">q ≈ 1.6299</span></div>
+      <p class="small muted">Addition and multiplication don’t talk to each other much. abc says <b>they can’t conspire too hard</b>: you can’t add two numbers built from few primes and get a third one built from few primes.</p>
+    </div>
+    <div class="panel">
+      <div class="ctrl"><span>Try:</span>
+        <button class="pill on" data-abc="5,27">5 + 27</button><button class="pill" data-abc="1,8">1 + 8</button><button class="pill" data-abc="1,48">1 + 48</button><button class="pill" data-abc="7,13">7 + 13</button><button class="pill" data-abc="2,6436341">Reyssat</button></div>
+      <div class="ctrl"><span><i>a</i> =</span><input id="abcA" type="number" min="1" value="5" style="width:8rem;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.3rem"><span><i>b</i> =</span><input id="abcB" type="number" min="1" value="27" style="width:8rem;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.3rem"></div>
+      <svg class="chart" id="abcCalc" viewBox="0 0 600 330"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- 5 ABC HITS -->
+<section class="slide" data-title="abc hits are rare">
+  <div class="kicker">Part I · Oesterlé &amp; Masser, 1985</div>
+  <h2>Hits are rare, and big ones rarer still</h2>
+  <div class="grid g2r">
+    <div>
+      <p>The chart searches every coprime sum up to a limit and plots only the <b>hits</b>. Hits keep turning up forever. But hits with quality well above 1 seem to dry up.</p>
+      <p>The <b>abc conjecture</b> (Joseph Oesterlé and David Masser, 1985) makes this precise. For every ε &gt; 0 there is a constant <i>K</i><sub>ε</sub> such that always</p>
+      <div class="formula"><i>c</i> &nbsp;≤&nbsp; <i>K</i><sub>ε</sub> · rad(<i>abc</i>)<sup>1+ε</sup></div>
+      <p>Equivalently, only finitely many triples have quality above 1 + ε.</p>
+      <div class="portraits"><div class="portrait"><img src="img/oesterle.jpg" alt="Joseph Oesterlé">Joseph Oesterlé</div><div class="portrait"><img src="img/masser.jpg" alt="David Masser">David Masser</div></div>
+    </div>
+    <div class="panel">
+      <div class="ctrl"><span>Search all <i>c</i> up to</span>
+        <button class="pill" data-hn="1000">1,000</button><button class="pill on" data-hn="3000">3,000</button><button class="pill" data-hn="10000">10,000</button></div>
+      <canvas id="hitsChart" style="width:100%;aspect-ratio:600/360"></canvas>
+      <p class="small muted" id="hitsNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 WHY ABC -->
+<section class="slide" data-title="Why abc matters">
+  <div class="kicker">Part I · Why anyone cares</div>
+  <h2>abc in one line ⇒ Fermat, almost for free</h2>
+  <div class="grid g2">
+    <div>
+      <p>Suppose <i>x</i><sup><i>n</i></sup> + <i>y</i><sup><i>n</i></sup> = <i>z</i><sup><i>n</i></sup>. That’s an <i>a</i> + <i>b</i> = <i>c</i>! Its radical is tiny:</p>
+      <div class="formula" style="font-size:clamp(1rem,1.6vw,1.4rem)">rad(<i>x</i><sup><i>n</i></sup><i>y</i><sup><i>n</i></sup><i>z</i><sup><i>n</i></sup>) = rad(<i>xyz</i>) ≤ <i>xyz</i> &lt; <i>z</i>³</div>
+      <p>So abc with ε = 1 gives <i>z</i><sup><i>n</i></sup> ≤ <i>K</i> · <i>z</i><sup>6</sup>, which is impossible once <i>n</i> is large. Fermat’s Last Theorem, which took 358 years and Andrew Wiles, follows for all large <i>n</i> <b>in three lines</b>.</p>
+      <p>The same trick gives a long list of consequences:</p>
+      <ul class="tight">
+        <li><b>Mordell</b> (Elkies, 1991) and <b>Roth</b> (Bombieri, 1994) follow, in their “effective” forms (slides 8–10).</li>
+        <li><b>Szpiro’s conjecture</b> on elliptic curves is essentially equivalent to abc.</li>
+        <li>Infinitely many primes are “non-Wieferich” (Silverman, 1988).</li>
+        <li>The <b>uniform</b> version over number fields, which Alpöge claims, rules out “Siegel zeros” (Granville &amp; Stark, 2000). That links abc to the Riemann Hypothesis world of the first deck.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="portraits"><div class="portrait" style="width:clamp(130px,14vw,200px)"><img src="img/fermat.jpg" alt="Pierre de Fermat">Pierre de Fermat</div></div>
+      <blockquote>… I have discovered a truly marvellous proof of this, which this margin is too narrow to contain.<cite>Fermat, c. 1637, on <i>x</i><sup>n</sup> + <i>y</i><sup>n</sup> = <i>z</i><sup>n</sup></cite></blockquote>
+      <blockquote style="font-size:1rem">[abc is] one of the outstanding conjectures in number theory<cite>Brian Conrad, Stanford (via maccus.fr)</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- 7 SAGA -->
+<section class="slide" data-title="abc: a 40-year saga">
+  <div class="kicker">Part I · 1985 → 2026</div>
+  <h2>A 40-year saga, including one famous dispute</h2>
+  <div class="grid g2">
+    <div>
+      <ul class="tight">
+        <li><b>1985</b>: Oesterlé and Masser state the conjecture.</li>
+        <li><b>1986–2011</b>: Partial results, all far too weak. The best <i>proved</i> bound (Stewart–Yu) is still exponential in a power of rad(<i>abc</i>), not a power of it.</li>
+        <li><b>Aug 2012</b>: Shinichi Mochizuki (Kyoto) posts “Inter-universal Teichmüller theory”, four papers and 500+ pages, claiming abc.</li>
+        <li><b>2018</b>: Peter Scholze and Jakob Stix visit Kyoto and write “Why abc is still a conjecture”. They argue a key step (Corollary 3.12) does not hold. Mochizuki disagrees.</li>
+        <li><b>2021</b>: IUT is published in a journal whose chief editor is Mochizuki. Most number theorists still regard abc as open.</li>
+        <li><b>7 Dec 2026</b>: Alpöge’s post.</li>
+      </ul>
+      <p class="small muted">Lesson from the Mochizuki saga: even published proofs aren’t accepted until experts <i>understand</i> them. A machine-checked Lean proof would short-circuit the argument about <i>correctness</i>, which is why everyone is now waiting for the proofs (slide 18).</p>
+    </div>
+    <div class="stack">
+      <svg class="chart" id="sagaChart" viewBox="0 0 600 170"></svg>
+      <div style="display:flex;gap:1.2rem;align-items:flex-start">
+        <div class="portrait" style="flex:0 0 auto"><img src="img/scholze.jpg" alt="Peter Scholze">Peter Scholze</div>
+        <blockquote style="margin-top:0">I think the abc conjecture is still open. Anybody has the chance of proving it.<cite>Peter Scholze to Quanta Magazine, 2018</cite></blockquote>
+      </div>
+      <p class="small">Scholze shows up again in item 6 of the post. There Alpöge writes that he is “certain Scholze and collaborators were there first!”</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 MORDELL -->
+<section class="slide" data-title="Part II · Rational points & genus">
+  <div class="kicker">Part II · Equations with fractions as answers</div>
+  <h2>How many fraction solutions? Count the holes.</h2>
+  <div class="grid g2r">
+    <div>
+      <p>Take an equation in two variables, like <i>x</i>² + <i>y</i>² = 1. Which <b>fractions</b> <i>x</i>, <i>y</i> solve it? These are the curve’s <b>rational points</b>.</p>
+      <p>The answer depends on the curve’s <b>shape</b>. Allow <i>x</i>, <i>y</i> to be complex numbers and the curve becomes a surface with some number of holes, its <b>genus</b>:</p>
+      <ul class="tight">
+        <li><b>Genus 0</b> (sphere), e.g. circles: none, or infinitely many (all Pythagorean triples!).</li>
+        <li><b>Genus 1</b> (doughnut), the <b>elliptic curves</b>: the points form a group, generated by finitely many (Mordell, 1922).</li>
+        <li><b>Genus 2 or more</b>: only <b>finitely many</b>. Mordell conjectured it in 1922; <b>Gerd Faltings</b> proved it in 1983 and won the Fields Medal.</li>
+      </ul>
+      <div class="portraits"><div class="portrait"><img src="img/faltings.jpg" alt="Gerd Faltings">Gerd Faltings</div></div>
+    </div>
+    <div class="panel">
+      <svg class="chart" id="genusChart" viewBox="0 0 600 170"></svg>
+      <div class="ctrl"><span>Rational points on <i>x</i>² + <i>y</i>² = 1 with denominator ≤ <b id="circD" style="color:var(--gold2)">25</b></span><input type="range" id="circSlider" min="2" max="200" value="25"></div>
+      <svg class="chart" id="circleChart" viewBox="0 0 600 300"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- 9 EFFECTIVE -->
+<section class="slide" data-title="“Finitely many” vs “find them all”">
+  <div class="kicker">Part II · Effective Mordell</div>
+  <h2>“Finitely many” is not the same as “here they all are”</h2>
+  <div class="grid g2r">
+    <div>
+      <p>Faltings’ theorem says a genus-2 curve has finitely many rational points. It does not say <b>how large</b> their numerators and denominators can be. So you can search and search, but you can never be sure you have found the last one.</p>
+      <p>Try the curve on the right. Slide the search limit up: points pop out at heights 1, then 8, then a surprise <b><i>x</i> = 7/9</b>. Then nothing more. Are we done? Faltings can’t tell you.</p>
+      <p>An <b>effective</b> Mordell theorem gives an explicit bound <i>B</i> for the curve. Every rational point has height below <i>B</i>, so a finite computer search settles the question. This has been one of the field’s biggest wishes for 40 years. abc would imply it (Elkies).</p>
+      <p class="small muted">Alpöge’s list item 3 claims exactly this, plus “Shafarevich”: the effective version of the finiteness theorem Faltings used along the way.</p>
+    </div>
+    <div class="panel">
+      <div class="ctrl"><span>Search heights up to <b id="mhH" style="color:var(--gold2)">5</b></span><input type="range" id="mhSlider" min="1" max="200" value="5"></div>
+      <svg class="chart" id="mordellChart" viewBox="0 0 600 360"></svg>
+      <p class="small muted" id="mordellNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ROTH -->
+<section class="slide" data-title="Roth: approximating with fractions">
+  <div class="kicker">Part II · Roth, 1955 (Fields Medal 1958)</div>
+  <h2>How well can a fraction approximate ∛2?</h2>
+  <div class="grid g2r">
+    <div>
+      <p>Every irrational number α has fractions <i>p</i>/<i>q</i> with error smaller than 1/<i>q</i>²: the “continued fraction” approximations, like π ≈ 355/113.</p>
+      <p><b>Klaus Roth</b> proved that if α is <b>algebraic</b> (a root of a polynomial with whole-number coefficients, like √2 or ∛2), you can’t do much better. For any ε &gt; 0, only finitely many fractions beat 1/<i>q</i><sup>2+ε</sup>.</p>
+      <p>On the chart, each dot is one approximation. Its height shows how many digits it gets right relative to its size. Algebraic numbers hug the <b>slope-2</b> line. A <b>Liouville number</b> (non-algebraic) shoots far above it.</p>
+      <p>But Roth’s theorem is <b>ineffective</b>: “only finitely many exceptions” with no bound on where they stop. <b>Effective Roth</b> (item 2) supplies that bound. Its threshold in Alpöge’s Lean file begins <code>2 ^ (2 ^ 64 * …)</code>. That is enormous, but it is explicit.</p>
+    </div>
+    <div class="panel">
+      <div class="ctrl"><span>α =</span><button class="pill" data-ra="sqrt2">√2</button><button class="pill on" data-ra="cbrt2">∛2</button><button class="pill" data-ra="e">e</button><button class="pill" data-ra="pi">π</button><button class="pill" data-ra="liouville">Liouville</button></div>
+      <svg class="chart" id="rothChart" viewBox="0 0 600 380"></svg>
+      <p class="small muted" id="rothNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 VOJTA -->
+<section class="slide" data-title="Vojta's dictionary">
+  <div class="kicker">Part II · Vojta, 1987</div>
+  <h2>Vojta’s dictionary: number theory ↔ complex functions</h2>
+  <div class="grid g2">
+    <div>
+      <p>As a graduate student, <b>Paul Vojta</b> noticed something strange. Theorems about <b>how often a complex function takes a value</b> (Nevanlinna theory, 1925) look word for word like theorems about <b>fractions approximating numbers</b> (Roth).</p>
+      <p>He wrote a translation dictionary and translated Nevanlinna’s main theorem into number theory. The result is <b>Vojta’s conjecture</b>, a single inequality whose special cases include abc, Roth, Mordell/Faltings and <b>Bombieri–Lang</b>.</p>
+      <p><b>Bombieri–Lang</b> extends Faltings to higher dimensions: on “general type” varieties, the rational points lie on finitely many smaller pieces. One famous consequence (Caporaso–Harris–Mazur, 1997) is that the number of rational points on a genus-<i>g</i> curve is bounded by a number depending <b>only on <i>g</i></b>.</p>
+      <div class="portraits"><div class="portrait"><img src="img/vojta.jpg" alt="Paul Vojta">Paul Vojta</div></div>
+    </div>
+    <div class="panel"><svg class="chart" id="vojtaChart" viewBox="0 0 600 430"></svg>
+      <p class="small muted">A few entries from Vojta’s dictionary. On the left, a function grows and keeps hitting or avoiding values; on the right, a fraction grows in height and keeps approximating or avoiding numbers.</p></div>
+  </div>
+</section>
+
+<!-- 12 ZILBER-PINK -->
+<section class="slide" data-title="Part III · Unlikely intersections">
+  <div class="kicker">Part III · Effective Zilber–Pink (item 5)</div>
+  <h2>Unlikely intersections</h2>
+  <div class="grid g2r">
+    <div>
+      <p>Here is a toy puzzle. Find two <b>roots of unity</b> (points on the unit circle whose powers eventually return to 1) that add up to 1.</p>
+      <p>On the right, gold dots are all roots of unity up to the order you pick. The second circle shows every <i>z</i> for which 1 − <i>z</i> also lies on the unit circle. Increase the order as far as you like: the circles only ever meet at the two sixth roots of unity, <i>e</i><sup>±iπ/3</sup>.</p>
+      <p>Serge Lang proved in 1965 that this always happens: a curve contains only finitely many such “special” points unless the curve is itself special. The <b>Zilber–Pink conjecture</b> (Zilber 2002; Pink 2005) is a vast generalisation to <b>Shimura varieties</b>, spaces that parametrize elliptic curves and their higher cousins. Its special case <b>André–Oort</b> was finished only in 2021 (Pila, Shankar, Tsimerman, with Esnault &amp; Groechenig).</p>
+      <p class="small muted">Item 5 claims the <i>full</i> conjecture, effectively, for all “mixed” Shimura varieties.</p>
+    </div>
+    <div class="panel">
+      <div class="ctrl"><span>Roots of unity of order up to <b id="zpN" style="color:var(--gold2)">12</b></span><input type="range" id="zpSlider" min="1" max="60" value="12"></div>
+      <svg class="chart" id="zpChart" viewBox="0 0 600 400"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- 13 SHTUKA -->
+<section class="slide" data-title="Absolute shtuki">
+  <div class="kicker">Part III · Item 6 · a very old dream</div>
+  <h2>Treating the integers like a curve</h2>
+  <div class="grid g2">
+    <div>
+      <p>The Riemann Hypothesis has a twin that has been <b>proved</b>. Replace the integers by <b>polynomials over a finite field</b>. There the analogue of RH is true: <b>André Weil</b> proved it for curves in the 1940s, Pierre Deligne in general in 1974.</p>
+      <p>Why is the polynomial world easier? There the numbers live on a <b>curve over a field</b>, and you can do geometry: multiply the curve by itself, intersect, count. For the integers, nobody knows what field they are a curve <i>over</i>. People joke about a mythical “field with one element.”</p>
+      <p>In the polynomial world, <b>Drinfeld’s shtukas</b> (1970s) are the machinery behind the Langlands program, with Fields Medals for Drinfeld (1990) and L. Lafforgue (2002). An <b>“absolute” shtuka</b> would be the same machinery for the integers. Item 6 claims “a plausible candidate” definition, and Alpöge immediately credits <b>Peter Scholze and collaborators</b>, whose recent work aims in this direction.</p>
+      <div class="portraits"><div class="portrait"><img src="img/weil.jpg" alt="André Weil">André Weil</div><div class="portrait"><img src="img/scholze.jpg" alt="Peter Scholze">Peter Scholze</div></div>
+    </div>
+    <div class="panel"><svg class="chart" id="analogyChart" viewBox="0 0 600 440"></svg></div>
+  </div>
+</section>
+
+<!-- 14 ERH / STEPANOV -->
+<section class="slide" data-title="Item 7: ERH via Stepanov">
+  <div class="kicker">Part III · Item 7 · RH again, a second way</div>
+  <h2>A second road to the Riemann Hypothesis</h2>
+  <div class="grid g2r">
+    <div>
+      <p>Item 7 is a <b>new proof</b> of three things:</p>
+      <ul class="tight">
+        <li><b>ERH</b>: RH for the zeta function of every number field, the main case of November’s GRH;</li>
+        <li><b>Artin’s conjecture</b> (1923): Artin <i>L</i>-functions never blow up;</li>
+        <li><b>Dedekind’s conjecture</b>: one number field’s zeta divides another’s whenever the fields nest.</li>
+      </ul>
+      <p>This proof goes “via Stepanov”. In 1969 Sergei Stepanov found an elementary way to prove Weil’s RH for curves over finite fields. On the chart, the number of points on a curve mod <i>p</i> stays within ±2√<i>p</i> of <i>p</i> + 1. That band <i>is</i> RH for the curve.</p>
+      <blockquote class="ai" style="font-size:1rem">the first hard-fought proof of grh i expect to teach us lots, but i think this one will be the one of the two that lasts<cite>Alpöge, 7 Dec</cite></blockquote>
+      <pre style="font-size:.72rem"><span class="c">-- ExtendedRiemannHypothesis.lean (the whole statement)</span>
+<span class="k">def</span> <span class="t">Statement</span> : Prop :=
+  ∀ (F : Type) [Field F] [NumberField F],
+    ∃ Z : ℂ → ℂ, Differentiable ℂ Z ∧
+      (∀ s, 1 &lt; s.re → Z s = (s - 1) * dedekindZeta F s) ∧
+      (∀ s, 0 &lt; s.re → Z s = 0 → s.re = 1 / 2)
+<span class="k">theorem</span> statement : Statement := <span class="k">sorry</span></pre>
+    </div>
+    <div class="panel">
+      <div class="ctrl"><span>Curve <i>y</i>² = <i>x</i>³ + </span><button class="pill on" data-ec="1,1">x + 1</button><button class="pill" data-ec="-1,0">−x</button><button class="pill" data-ec="0,7">7</button><button class="pill" data-ec="-2,3">−2x + 3</button>
+        <button class="pill" id="ecHist">Histogram</button></div>
+      <svg class="chart" id="ecChart" viewBox="0 0 600 380"></svg>
+      <p class="small muted" id="ecNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 SKOLEM -->
+<section class="slide" data-title="Item 8: the Skolem problem">
+  <div class="kicker">Part III · Item 8 · a question a child can ask</div>
+  <h2>Does the sequence ever hit zero?</h2>
+  <div class="grid g2r">
+    <div>
+      <p>Fibonacci-style rules like <i>u</i><sub>n+3</sub> = 2<i>u</i><sub>n+2</sub> − 4<i>u</i><sub>n+1</sub> + 4<i>u</i><sub>n</sub> are <b>linear recurrences</b>. They appear everywhere: in computer loops, population models and signal processing.</p>
+      <p>The <b>Skolem problem</b> asks whether you can decide, by an algorithm, if such a sequence ever equals 0. In 1934 <b>Thoralf Skolem</b> proved the zeros form a finite set plus some regular patterns. But his proof doesn’t say how far out to look. That is the same “ineffective” problem as before, inherited from Roth-type theorems.</p>
+      <p>Try <b>Berstel’s sequence</b>. It hits zero at 0, 1, 4, 6, 13 … then once more at <b>52</b>, and never again. Nobody can watch forever; a proof is needed. Decidability has been known only for recurrences of order ≤ 4 (1985). Alpöge lists the general case as a corollary.</p>
+      <div class="portraits"><div class="portrait"><img src="img/skolem.jpg" alt="Thoralf Skolem">Thoralf Skolem</div></div>
+    </div>
+    <div class="panel">
+      <div class="ctrl"><button class="pill on" data-sk="berstel">Berstel</button><button class="pill" data-sk="fib">Fibonacci</button><button class="pill" data-sk="period">Periodic zeros</button><button class="pill" data-sk="near">Near miss</button></div>
+      <svg class="chart" id="skChart" viewBox="0 0 600 380"></svg>
+      <p class="small muted" id="skNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 THE BOX -->
+<section class="slide" data-title="Part IV · What was released">
+  <div class="kicker">Part IV · <span class="hu">What has actually been released</span></div>
+  <h2>41 statements, 0 proofs</h2>
+  <div class="grid g2r">
+    <div>
+      <p>The post links to <code>alpo.ge/statements_only.tar.gz</code>, a 70 kB archive of <b>41 Lean files, 7,424 lines</b>. We downloaded it. Each file defines a <code>Statement</code> and ends the same way:</p>
+      <pre><span class="k">theorem</span> statement : Statement := <span class="k">sorry</span></pre>
+      <p><code>sorry</code> is Lean’s placeholder for “proof goes here.” Lean will accept any statement followed by <code>sorry</code>, while printing a warning. So these files <b>assert</b> results but prove nothing yet. They <i>do</i> pin down exactly what is being claimed, which is valuable: anyone can now check whether the statements say what the names promise.</p>
+      <p>The name says it: “statements only”. Alpöge: “it’ll be out soon”, and “some garbage still in there, i am sorry, yes this is driving me fully crazy.”</p>
+    </div>
+    <div class="panel">
+      <svg class="chart" id="boxChart" viewBox="0 0 600 420"></svg>
+      <p class="small muted" id="boxNote">Each bar is one file, by length. Hover or tap for its name.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 READ ONE -->
+<section class="slide" data-title="Reading the abc statement">
+  <div class="kicker">Part IV · Reading one statement</div>
+  <h2>abc, as Lean states it</h2>
+  <div class="grid g2">
+    <div class="stack">
+      <pre><span class="c">-- AbcInequalityRationals.lean (abridged)</span>
+<span class="k">def</span> <span class="t">naturalRadical</span> (m : ℕ) : ℕ :=
+  ∏ p ∈ m.primeFactors, p              <span class="c">-- rad(m)</span>
+
+<span class="k">def</span> <span class="t">NaturalInequalityAt</span> (ε K : ℝ) : Prop :=
+  ∀ a b c : ℕ, 0 &lt; a → 0 &lt; b → a.Coprime b →
+    a + b = c →
+    c ≤ K * (naturalRadical (a*b*c)) ^ (1 + ε)
+
+<span class="k">def</span> <span class="t">tower</span> : ℕ → ℕ → ℕ               <span class="c">-- 2^2^…^x</span>
+  | 0,     x =&gt; x
+  | h + 1, x =&gt; 2 ^ tower h x
+
+<span class="k">def</span> <span class="t">AbcInequality</span> : Prop :=
+  ∀ n : ℕ, NaturalInequalityAt (1 / (n + 1))
+                 (tower 3 (12 * n + 90))
+
+<span class="k">theorem</span> statement : Statement := <span class="k">sorry</span></pre>
+      <p class="small muted">Compare slide 5: this is <i>c</i> ≤ <i>K</i><sub>ε</sub> · rad(<i>abc</i>)<sup>1+ε</sup>, for ε = 1, ½, ⅓, …, with an <b>explicit</b> <i>K</i><sub>ε</sub> = 2^2^2^(12<i>n</i> + 90). Readers can check this definition against the textbook one in a few minutes.</p>
+    </div>
+    <div class="stack">
+      <p>That is the point of releasing statements first: <b>the claim becomes precise</b>. In November, the community needed hours to confirm that Lean’s “RH” was the real RH. Here the work can start before the proofs arrive.</p>
+      <figure class="shot h-mid" style="margin:0" data-full="img/lean-statement.jpg"><img src="img/lean-statement.jpg" alt="Lean community statement, November"><figcaption>November, for contrast: statement <i>and</i> proof released, certified within a day</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 18 TOWER -->
+<section class="slide" data-title="How big is 2^2^2^90?">
+  <div class="kicker">Part IV · “Effective” doesn’t mean “small”</div>
+  <h2>How big is <i>K</i> = 2^(2^(2^90))?</h2>
+  <div class="grid g2r">
+    <div>
+      <p>For ε = 1 (<i>n</i> = 0), the Lean statement gives <i>K</i> = <code>tower 3 90</code> = 2^(2^(2^90)). Build it a floor at a time:</p>
+      <ul class="tight">
+        <li><b>2^90</b> ≈ 1.24 × 10²⁷. That’s a 28-digit number, about 2,000 moles of atoms.</li>
+        <li><b>2^(2^90)</b> has about <b>3.7 × 10²⁶ digits</b>. Printed at 3,000 digits a page, that’s over 10²³ pages.</li>
+        <li><b>2^(2^(2^90))</b>: the <i>number of its digits</i> has about 3.7 × 10²⁶ digits.</li>
+      </ul>
+      <p>Is that useless? Not for theory. Previously, <b>no</b> explicit <i>K</i> was known for <i>any</i> ε. Once you have one, everything downstream, like Fermat for large <i>n</i> and effective Mordell, becomes, in principle, a finite computation. The true constants are believed to be tiny: no triple has ever been found with quality above 1.63.</p>
+      <p class="small muted">The phrase “optimal to first order” in item 1 refers to the exponent 1 + ε, not to the size of <i>K</i>.</p>
+    </div>
+    <div class="panel">
+      <div class="ctrl"><span>Scale: </span><button class="pill on" data-tw="1">log (number of digits)</button><button class="pill" data-tw="2">log log (digits)</button></div>
+      <svg class="chart" id="towerChart" viewBox="0 0 600 380"></svg>
+      <p class="small muted" id="towerNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 19 STATUS -->
+<section class="slide" data-title="Where things stand">
+  <div class="kicker">Part IV · <span class="hu">Being honest about where things stand (8 Dec)</span></div>
+  <h2>A claim, not (yet) a result</h2>
+  <div class="grid g2">
+    <div>
+      <div class="panel" style="border-top:3px solid var(--ok);margin-bottom:1rem">
+        <h3 style="color:var(--ok)">What we know</h3>
+        <ul class="tight">
+          <li>The precise statements, in Lean, written in terms of Mathlib. Anyone can read them.</li>
+          <li>Alpöge’s track record: the November RH proof <b>was</b> verified.</li>
+          <li>He says they waited on purpose: “we’ve taken our time since last month ignoring rumour-and-then-repro potential.”</li>
+        </ul>
+      </div>
+      <div class="panel" style="border-top:3px solid var(--human)">
+        <h3 style="color:var(--human)">What we don’t</h3>
+        <ul class="tight">
+          <li>Any proof, in Lean or on paper. No date beyond “soon.”</li>
+          <li>Who the anonymous colleague is, or which Claude model was used.</li>
+          <li>Any outside expert assessment. maccus.fr found none as of 8 Dec, 4 a.m. ET.</li>
+        </ul>
+      </div>
+      <p class="small muted">Coverage differs: Forklog’s text says he “has proven” these results, while maccus.fr stresses that the files “state results and prove none of them.” Read carefully!</p>
+    </div>
+    <div class="shots2">
+      <figure class="shot h-tall" style="margin:0" data-full="img/maccus-abc.jpg"><img src="img/maccus-abc.jpg" alt="maccus.fr article"><figcaption>maccus.fr, 8 Dec: “only unproved statements”</figcaption></figure>
+      <figure class="shot h-tall" style="margin:0" data-full="img/forklog-abc.jpg"><img src="img/forklog-abc.jpg" alt="Forklog article"><figcaption>Forklog, 8 Dec: “has proven …”</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 20 DEFINITIONS -->
+<section class="slide" data-title="The right definition">
+  <div class="kicker">Part V · Reflection</div>
+  <h2>“The key thing … was the right definition”</h2>
+  <div class="grid g2">
+    <div>
+      <p>Alpöge says the breakthrough wasn’t a clever trick. It was a <b>new definition</b>, after which “everything was ready”. That is a very old idea about how mathematics advances.</p>
+      <p><b>Alexander Grothendieck</b>, the most influential mathematician of the last century, worked this way. Rather than attacking a hard problem head-on, he built definitions and theories until the problem dissolved. His theory of schemes is what made Weil’s RH proof generalise (slide 13), and the words <code>Scheme</code> and <code>Spec</code> appear all through Alpöge’s Lean files.</p>
+      <blockquote>… the shell becomes more flexible through weeks and months — when the time is ripe, hand pressure is enough, the shell opens like a perfectly ripened avocado!<cite>Grothendieck, <i>Récoltes et Semailles</i> (1985–86), on opening a hard nut by “immersing it in some softening liquid” (tr. C. McLarty)</cite></blockquote>
+      <blockquote class="ai" style="font-size:1rem">in number theory we all felt some such thing must be behind the scenes somewhere, but i think it’s reasonable to say it’s quite sci-fi to actually have in hand.<cite>Alpöge, 7 Dec</cite></blockquote>
+    </div>
+    <div class="stack" style="align-items:flex-start">
+      <div class="portrait" style="width:clamp(180px,22vw,300px)"><img src="img/grothendieck.jpg" alt="Alexander Grothendieck">Alexander Grothendieck (1928–2014)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 21 DISCUSSION -->
+<section class="slide" data-title="Questions for discussion">
+  <div class="kicker">Part V · For discussion</div>
+  <h2>What should we make of this?</h2>
+  <div class="grid g2r">
+    <div class="grid g2" style="gap:1rem">
+      <div class="panel"><h3>Statements first?</h3><p>Is posting precise statements before proofs good practice, staking a claim in checkable form? Or is it the “rumour” Alpöge says they avoided?</p></div>
+      <div class="panel"><h3>Trust and track record</h3><p>November’s claim checked out. How much should that raise our belief in December’s, before any proof exists?</p></div>
+      <div class="panel"><h3>An anonymous co-author</h3><p>Why might a mathematician stay anonymous on a result like this? How should credit work among two humans and an AI?</p></div>
+      <div class="panel"><h3>Huge but explicit</h3><p><i>K</i> = 2^2^2^90 is useless for computing, yet it is a breakthrough. When does “in principle computable” matter?</p></div>
+    </div>
+    <div class="panel"><svg class="chart" id="cmpChart" viewBox="0 0 600 400"></svg>
+      <p class="small muted">What was released with each announcement, in lines of Lean (log scale). November: 17M-line proof on day 1, a 76k-line version 5 days later. December so far: statements only.</p></div>
+  </div>
+</section>
+
+<!-- 22 SOURCES -->
+<section class="slide" data-title="Sources">
+  <div class="kicker">Sources</div>
+  <h2>Read more</h2>
+  <div class="grid g2">
+    <ul class="src">
+      <li>L. Alpöge, post on X, 7 Dec 2026 (@__alpoge__) and <a href="https://alpo.ge/statements_only.tar.gz">alpo.ge/statements_only.tar.gz</a> (downloaded 8 Dec)</li>
+      <li><a href="https://maccus.fr/en/abc-conjecture-claude/">maccus.fr, “Levent Alpöge claims an abc conjecture proof made with Claude”</a> (8 Dec)</li>
+      <li><a href="https://forklog.com/en/anthropic-mathematician-claims-new-breakthrough-with-claude/">Forklog, “Anthropic Mathematician Claims New Breakthrough with Claude”</a> (8 Dec)</li>
+      <li><a href="https://thenextweb.com/news/alpoge-250000-page-riemann-proof-figure-joke-lean-clay-active">The Next Web, on the “250,000 pages” joke and the Clay Institute</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Levent_Alp%C3%B6ge">Wikipedia: Levent Alpöge</a> · <a href="https://www.science.org/content/article/ai-may-have-solved-math-s-greatest-mystery-can-humans-understand-answer">Science, “AI may have solved math’s greatest mystery…”</a></li>
+      <li>The November deck, <a href="index.html">Three Days in November</a>, and its sources</li>
+    </ul>
+    <ul class="src">
+      <li>P. Scholze &amp; J. Stix, “Why abc is still a conjecture” (2018) · E. Klarreich, “Titans of Mathematics Clash Over Epic Proof of ABC Conjecture,” <i>Quanta</i> (2018)</li>
+      <li>N. Elkies, “ABC implies Mordell” (1991) · E. Bombieri, “Roth’s theorem and the abc conjecture” (1994) · A. Granville &amp; H. Stark, “ABC implies no ‘Siegel zeros’…” (2000)</li>
+      <li>P. Vojta, <i>Diophantine Approximations and Value Distribution Theory</i>, LNM 1239 (1987)</li>
+      <li>L. Caporaso, J. Harris, B. Mazur, “Uniformity of rational points” (1997)</li>
+      <li>J. Berstel &amp; M. Mignotte, “Deux propriétés décidables des suites récurrentes linéaires” (1976): Berstel’s sequence</li>
+      <li>A. Grothendieck, <i>Récoltes et Semailles</i>; C. McLarty, “The Rising Sea” (2007)</li>
+      <li class="muted">Portraits: Wikimedia Commons. All charts are computed live in your browser; ∛2, π etc. digits computed in Python. Screenshots taken 8 Dec 2026.</li>
+    </ul>
+  </div>
+  <div class="portraits" style="margin-top:.5rem;gap:.6rem">
+    <div class="portrait" style="width:70px"><img src="img/fermat.jpg" alt=""></div><div class="portrait" style="width:70px"><img src="img/skolem.jpg" alt=""></div><div class="portrait" style="width:70px"><img src="img/weil.jpg" alt=""></div><div class="portrait" style="width:70px"><img src="img/grothendieck.jpg" alt=""></div><div class="portrait" style="width:70px"><img src="img/faltings.jpg" alt=""></div><div class="portrait" style="width:70px"><img src="img/oesterle.jpg" alt=""></div><div class="portrait" style="width:70px"><img src="img/masser.jpg" alt=""></div><div class="portrait" style="width:70px"><img src="img/vojta.jpg" alt=""></div><div class="portrait" style="width:70px"><img src="img/scholze.jpg" alt=""></div>
+  </div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="Previous">←</button>
+  <button id="next" aria-label="Next">→</button>
+  <span id="count"></span>
+  <div class="bar"><i id="prog"></i></div>
+  <select id="jump" aria-label="Jump to slide"></select>
+</div>
+<div class="lightbox" id="lb"><img alt=""></div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function txt(parent,x,y,s,o={}){const t=el('text',Object.assign({x,y,fill:css('--muted'),'font-size':12},o),parent);t.textContent=s;return t}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+
+/* ---------- deck navigation (as in the November deck) ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+const jump=document.getElementById('jump');
+slides.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+s.dataset.title;jump.appendChild(o)});
+let cur=0;
+function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle('active',j===cur));
+  document.getElementById('count').textContent=(cur+1)+' / '+slides.length;
+  document.getElementById('prog').style.width=((cur+1)/slides.length*100)+'%';jump.value=cur;
+  history.replaceState(null,'','#'+(cur+1));
+  if(onShow[cur])onShow[cur]();}
+const onShow={};
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('next').onclick=()=>show(cur+1);
+jump.onchange=()=>show(+jump.value);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(lb.classList.contains('on')){if(e.key==='Escape')lb.classList.remove('on');return}
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1)}
+  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}
+  if(e.key==='Home')show(0); if(e.key==='End')show(slides.length-1);
+});
+const lb=document.getElementById('lb');
+document.querySelectorAll('.shot').forEach(f=>f.onclick=()=>{lb.querySelector('img').src=f.dataset.full||f.querySelector('img').src;lb.classList.add('on');lb.scrollTop=0});
+lb.onclick=()=>lb.classList.remove('on');
+function pills(attr,fn){const bs=document.querySelectorAll('['+attr+']');bs.forEach(b=>b.onclick=()=>{bs.forEach(c=>c.classList.remove('on'));b.classList.add('on');fn(b.getAttribute(attr))})}
+
+/* ---------- radicals ---------- */
+const RMAX=10000;const spf=new Uint32Array(RMAX+1);
+for(let i=2;i<=RMAX;i++)if(!spf[i])for(let j=i;j<=RMAX;j+=i)if(!spf[j])spf[j]=i;
+const rad=new Float64Array(RMAX+1);rad[1]=1;
+for(let n=2;n<=RMAX;n++){const p=spf[n];const m=n/p;rad[n]=(m%p===0)?rad[m]:rad[m]*p}
+function factor(n){const f=[];for(let p=2;p*p<=n;p++){let k=0;while(n%p===0){n/=p;k++}if(k)f.push([p,k])}if(n>1)f.push([n,1]);return f}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';const sup=k=>k===1?'':String(k).split('').map(d=>SUP[d]).join('');
+const fstr=n=>n===1?'1':factor(n).map(([p,k])=>p+sup(k)).join('·');
+const radOf=n=>factor(n).reduce((r,[p])=>r*p,1);
+
+/* ---------- title background: all coprime a+b=c, c ≤ 1500 ---------- */
+function drawTitle(){const cv=document.getElementById('titleAbc');const r=cv.getBoundingClientRect();if(!r.width)return;
+  const dpr=window.devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const W=r.width,H=r.height,N=1500;const gold=css('--gold'),ink=css('--muted');
+  const sx=c=>W*0.02+W*0.96*Math.log(c)/Math.log(N), sy=q=>H*0.95-(q-0.25)/(1.45)*H*0.9;
+  g.fillStyle=ink;g.globalAlpha=.35;
+  for(let c=3;c<=N;c++)for(let a=1;2*a<c;a++){if(gcd(a,c)!==1)continue;const R=rad[a]*rad[c-a]*rad[c];const q=Math.log(c)/Math.log(R);if(q>=1)continue;g.fillRect(sx(c),sy(q),1,1)}
+  g.globalAlpha=1;g.fillStyle=gold;
+  for(let c=3;c<=N;c++)for(let a=1;2*a<c;a++){if(gcd(a,c)!==1)continue;const R=rad[a]*rad[c-a]*rad[c];if(R>=c)continue;const q=Math.log(c)/Math.log(R);g.beginPath();g.arc(sx(c),sy(q),2.2,0,7);g.fill()}
+}
+
+/* ---------- overview map ---------- */
+(function(){const svg=document.getElementById('mapChart');
+  const N={vojta:[320,38,'Vojta’s conjecture','open',11],abc:[110,140,'abc','open',4],roth:[320,140,'Roth / subspace','known',10],bl:[530,140,'Bombieri–Lang','open',11],
+    flt:[66,250,'Fermat, large n','known',6],szp:[180,250,'Szpiro','open',6],siegel:[290,250,'no Siegel zeros','open',6],mordell:[430,250,'Mordell / Faltings','known',8],unif:[572,250,'uniform Mordell','open',11],
+    skolem:[320,340,'Skolem decidable','open',15],
+    zp:[95,430,'Zilber–Pink','open',12],sht:[320,430,'absolute shtuka','new',13],erh:[540,430,'ERH · Artin · Dedekind','open',14]};
+  const E=[['vojta','abc'],['vojta','roth'],['vojta','bl'],['vojta','mordell'],['abc','flt'],['abc','szp'],['abc','siegel'],['abc','mordell'],['abc','roth'],['bl','unif'],['bl','mordell'],['roth','skolem']];
+  const defs=el('defs',{},svg);const m=el('marker',{id:'arr',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);el('path',{d:'M0,0L10,5L0,10z',fill:css('--muted')},m);
+  E.forEach(([a,b])=>{const [x1,y1]=N[a],[x2,y2]=N[b];const dy=y2-y1;el('line',{x1,y1:y1+16,x2:x2+(x1-x2)*0.06,y2:y2-18,stroke:css('--muted'),'stroke-width':1.2,'marker-end':'url(#arr)',opacity:.75},svg)});
+  el('line',{x1:10,x2:630,y1:388,y2:388,stroke:css('--line'),'stroke-dasharray':'4 4'},svg);
+  txt(svg,320,404,'… and three separate threads',{'text-anchor':'middle','font-size':11});
+  const col={open:css('--gold'),known:css('--ok'),new:css('--ai')};
+  for(const k in N){const [x,y,lab,st,s]=N[k];const g=el('g',{style:'cursor:pointer'},svg);g.onclick=()=>show(s);
+    const w=Math.max(84,lab.length*7.4+18);
+    el('rect',{x:x-w/2,y:y-16,width:w,height:32,rx:7,fill:css('--panel'),stroke:col[st],'stroke-width':1.6},g);
+    txt(g,x,y+4.5,lab,{'text-anchor':'middle',fill:css('--ink'),'font-size':12.5})}
+})();
+
+/* ---------- abc calculator ---------- */
+function drawAbc(a,b){const svg=document.getElementById('abcCalc');svg.innerHTML='';
+  if(!(a>0&&b>0)||a+b>1e12){txt(svg,20,40,'Enter two positive whole numbers.');return}
+  const c=a+b;const g=gcd(a,b);
+  const rows=[['a',a],['b',b],['c',c]];
+  rows.forEach(([n,v],i)=>{txt(svg,20,40+i*38,n+' =',{fill:css('--muted'),'font-size':18,'font-style':'italic'});
+    txt(svg,70,40+i*38,v.toLocaleString(),{fill:css('--ink'),'font-size':18});
+    txt(svg,250,40+i*38,'= '+fstr(v),{fill:css('--gold2'),'font-size':18})});
+  if(g>1){txt(svg,20,160,`a and b share the factor ${g}. abc needs coprime numbers, so try others.`,{fill:css('--bad'),'font-size':14});return}
+  const R=radOf(a)*radOf(b)*radOf(c)/1; // coprime so product is fine
+  const q=Math.log(c)/Math.log(R);const hit=R<c;
+  txt(svg,20,160,'rad(abc) = '+[...new Set([...factor(a),...factor(b),...factor(c)].map(x=>x[0]))].sort((x,y)=>x-y).join('·')+' = '+R.toLocaleString(),{fill:css('--ink'),'font-size':16});
+  // bars on log scale
+  const L=90,Wd=480,mx=Math.log(Math.max(c,R))*1.08;const bx=v=>L+Wd*Math.log(Math.max(v,1))/mx;
+  [['c',c,css('--ink'),205],['rad',R,hit?css('--gold'):css('--muted'),240]].forEach(([n,v,col,y])=>{
+    txt(svg,20,y+4,n,{'font-size':14});el('rect',{x:L,y:y-11,width:bx(v)-L,height:22,rx:4,fill:col,opacity:.85},svg);
+    txt(svg,bx(v)+6,y+5,v.toLocaleString(),{fill:css('--ink'),'font-size':12})});
+  txt(svg,L,268,'(bar lengths on a log scale)',{'font-size':10});
+  txt(svg,20,305,hit?`abc HIT: rad < c. Quality q = ${q.toFixed(4)}`:`No hit: rad > c. Quality q = ${q.toFixed(4)} < 1 (the usual case)`,{fill:hit?css('--gold2'):css('--muted'),'font-size':17,'font-weight':600});
+}
+const abcA=document.getElementById('abcA'),abcB=document.getElementById('abcB');
+const abcGo=()=>drawAbc(Math.floor(+abcA.value),Math.floor(+abcB.value));abcA.oninput=abcGo;abcB.oninput=abcGo;
+pills('data-abc',v=>{const [a,b]=v.split(',');abcA.value=a;abcB.value=b;abcGo()});abcGo();
+
+/* ---------- abc hits ---------- */
+const hitCache={};
+function hits(N){if(hitCache[N])return hitCache[N];const out=[];let tot=0;
+  for(let c=3;c<=N;c++)for(let a=1;2*a<c;a++){if(gcd(a,c)!==1)continue;tot++;const R=rad[a]*rad[c-a]*rad[c];if(R<c)out.push([a,c-a,c,Math.log(c)/Math.log(R)])}
+  return hitCache[N]={out,tot}}
+function drawHits(N){const cv=document.getElementById('hitsChart');const r=cv.getBoundingClientRect();if(!r.width)return;
+  const dpr=window.devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const W=r.width,H=r.height,L=44,B=30,T=12,Rm=10;const {out,tot}=hits(N);
+  const sx=c=>L+(W-L-Rm)*Math.log(c)/Math.log(N),sy=q=>H-B-(q-1)/(0.75)*(H-B-T);
+  g.font='11px Inter, sans-serif';g.strokeStyle=css('--line');g.fillStyle=css('--muted');
+  [1,1.1,1.2,1.3,1.4,1.5,1.6,1.7].forEach(q=>{g.beginPath();g.moveTo(L,sy(q));g.lineTo(W-Rm,sy(q));g.stroke();g.fillText(q.toFixed(1),8,sy(q)+4)});
+  [10,100,1000,10000].filter(x=>x<=N).forEach(x=>{g.fillText(x.toLocaleString(),sx(x)-10,H-10)});
+  g.fillText('quality q',L+4,T+10);g.fillText('c (log scale) →',W-100,H-24);
+  let best=out[0];
+  out.forEach(h=>{if(h[3]>best[3])best=h;g.fillStyle=h[3]>1.4?css('--gold2'):css('--gold');g.globalAlpha=h[3]>1.2?1:.6;g.beginPath();g.arc(sx(h[2]),sy(h[3]),h[3]>1.3?4:2.2,0,7);g.fill()});
+  g.globalAlpha=1;g.fillStyle=css('--ink');g.font='12px Inter, sans-serif';
+  g.fillText(`${best[0]} + ${best[1]} = ${best[2]}`,sx(best[2])-150,sy(best[3])+4);
+  document.getElementById('hitsNote').innerHTML=`Up to c = ${N.toLocaleString()}: ${tot.toLocaleString()} coprime sums, of which <b>${out.length}</b> are hits (${(100*out.length/tot).toFixed(3)}%). Best: ${best[0]} + ${best[1]} = ${best[2]} = ${fstr(best[2])}, q = ${best[3].toFixed(4)}.`;
+}
+let hitN=3000;pills('data-hn',v=>{hitN=+v;document.getElementById('hitsNote').textContent='computing…';setTimeout(()=>drawHits(hitN),30)});
+onShow[5]=()=>drawHits(hitN);
+
+/* ---------- saga timeline ---------- */
+(function(){const svg=document.getElementById('sagaChart');const y0=1985,y1=2027,L=20,R=580;const sx=y=>L+(R-L)*(y-y0)/(y1-y0);
+  el('line',{x1:L,x2:R,y1:100,y2:100,stroke:css('--line'),'stroke-width':2},svg);
+  for(let y=1985;y<=2025;y+=10){el('line',{x1:sx(y),x2:sx(y),y1:95,y2:105,stroke:css('--muted')},svg);txt(svg,sx(y),122,y,{'text-anchor':'middle','font-size':11})}
+  [[1985,'Oesterlé & Masser','--gold',1],[2012.6,'Mochizuki: IUT','--human',1],[2018.2,'Scholze–Stix','--gold',2],[2021.2,'IUT published','--human',0],[2026.93,'Alpöge + Claude','--ai',1]]
+   .forEach(([y,l,c,up])=>{el('circle',{cx:sx(y),cy:100,r:6,fill:css(c)},svg);const ty=up===1?72:150;const anc=up===2?'end':null;el('line',{x1:sx(y),x2:sx(y),y1:up===1?80:106,y2:up===1?94:138,stroke:css(c),opacity:.6},svg);
+     txt(svg,Math.min(sx(y),560),ty,l,{'text-anchor':anc||(y>2024?'end':(y<1990?'start':(up?'middle':'start'))),fill:css('--ink'),'font-size':12})});
+  txt(svg,sx(1998),40,'27 years of partial results',{'text-anchor':'middle','font-size':11});
+  el('path',{d:`M${sx(1986)},50 H${sx(2011)}`,stroke:css('--muted'),'stroke-dasharray':'3 3'},svg);
+})();
+
+/* ---------- genus shapes ---------- */
+(function(){const svg=document.getElementById('genusChart');const ink=css('--ink'),gold=css('--gold'),mu=css('--muted');
+  const st={fill:'rgba(229,180,84,.10)',stroke:gold,'stroke-width':1.6};
+  el('circle',Object.assign({cx:95,cy:75,r:52},st),svg);el('ellipse',{cx:95,cy:75,rx:52,ry:14,fill:'none',stroke:gold,opacity:.5,'stroke-dasharray':'3 3'},svg);
+  el('ellipse',Object.assign({cx:300,cy:75,rx:92,ry:52},st),svg);el('path',{d:'M262,72 Q300,98 338,72',fill:'none',stroke:gold,'stroke-width':1.6},svg);el('path',{d:'M270,78 Q300,58 330,78',fill:'none',stroke:gold,'stroke-width':1.6},svg);
+  el('path',Object.assign({d:'M420,75 C420,10 500,25 510,45 C520,25 600,10 590,75 C600,140 520,125 510,105 C500,125 420,140 420,75Z'},st),svg);
+  [[465],[555]].forEach(([x])=>{el('path',{d:`M${x-24},73 Q${x},92 ${x+24},73`,fill:'none',stroke:gold,'stroke-width':1.6},svg);el('path',{d:`M${x-18},78 Q${x},62 ${x+18},78`,fill:'none',stroke:gold,'stroke-width':1.6},svg)});
+  [[95,'genus 0','x² + y² = 1','none or ∞ many'],[300,'genus 1','y² = x³ − 2','finitely generated'],[505,'genus ≥ 2','y² = x⁵ − x + 1','finitely many']].forEach(([x,a,b,c])=>{
+    txt(svg,x,146,a+' · '+b,{'text-anchor':'middle',fill:ink,'font-size':12.5});txt(svg,x,164,c,{'text-anchor':'middle',fill:mu,'font-size':11.5})});
+})();
+function drawCircle(D){const svg=document.getElementById('circleChart');svg.innerHTML='';const cx=300,cy=150,R=128;
+  el('circle',{cx,cy,r:R,fill:'none',stroke:css('--line'),'stroke-width':1.5},svg);
+  el('line',{x1:cx-R-15,x2:cx+R+15,y1:cy,y2:cy,stroke:css('--line')},svg);el('line',{x1:cx,x2:cx,y1:cy-R-12,y2:cy+R+12,stroke:css('--line')},svg);
+  const seen=new Set();let n=0;
+  for(let c=1;c<=D;c++)for(let a=0;a<=c;a++){const b2=c*c-a*a;const b=Math.round(Math.sqrt(b2));if(b*b!==b2)continue;if(gcd(gcd(a,b),c)!==1)continue;
+    for(const [sa,sb] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const k=(sa*a)+'/'+(sb*b)+'/'+c;if(seen.has(k))continue;seen.add(k);n++;
+      el('circle',{cx:cx+sa*a/c*R,cy:cy-sb*b/c*R,r:c<=5?4:2.6,fill:c<=5?css('--gold2'):css('--gold')},svg)}}
+  txt(svg,cx+R*0.6+6,cy-R*0.8-4,'(3/5, 4/5)',{fill:css('--ink'),'font-size':12});
+  txt(svg,14,290,`${n} rational points so far. Keep raising the limit: they never stop, and fill the circle densely.`,{'font-size':12});
+  document.getElementById('circD').textContent=D}
+const circS=document.getElementById('circSlider');circS.oninput=()=>drawCircle(+circS.value);drawCircle(25);
+
+/* ---------- effective Mordell search: y^2 = x^5 - x + 1 ---------- */
+function mordellSearch(H){const found=[];
+  for(let q=1;q<=H;q++)for(let p=-H;p<=H;p++){if(gcd(Math.abs(p),q)!==1)continue;
+    const v=Math.pow(p,5)*q-p*Math.pow(q,5)+Math.pow(q,6);if(v<0)continue;const r=Math.round(Math.sqrt(v));if(r*r===v)found.push([p,q,r])}
+  return found}
+function drawMordell(H){const svg=document.getElementById('mordellChart');svg.innerHTML='';
+  const W=600,Ht=300,L=40,R=20,T=14,B=30,x0=-1.35,x1=1.65,y0=-2.6,y1=2.6;const sx=x=>L+(x-x0)/(x1-x0)*(W-L-R),sy=y=>T+(y1-y)/(y1-y0)*(Ht-T-B);
+  el('line',{x1:L,x2:W-R,y1:sy(0),y2:sy(0),stroke:css('--line')},svg);el('line',{x1:sx(0),x2:sx(0),y1:T,y2:Ht-B,stroke:css('--line')},svg);
+  [-1,1].forEach(x=>txt(svg,sx(x),sy(0)+16,x,{'text-anchor':'middle','font-size':11}));
+  // real curve: f(x)>=0 for x >= root ~ -1.1673
+  const f=x=>x**5-x+1;let up='',dn='';for(let i=0;i<=400;i++){const x=-1.1673+i*(x1+0.01+1.1673)/400;const v=f(x);if(v<0)continue;const y=Math.sqrt(v);if(y>y1+0.3)continue;up+=(up?'L':'M')+sx(x).toFixed(1)+','+sy(y).toFixed(1);dn+=(dn?'L':'M')+sx(x).toFixed(1)+','+sy(-y).toFixed(1)}
+  const rt=`M${sx(-1.1673)},${sy(0)}`;
+  el('path',{d:up,fill:'none',stroke:css('--muted'),'stroke-width':1.8},svg);el('path',{d:dn,fill:'none',stroke:css('--muted'),'stroke-width':1.8},svg);
+  txt(svg,W-R,T+12,'y² = x⁵ − x + 1  (genus 2)',{'text-anchor':'end',fill:css('--ink'),'font-size':13});
+  const pts=mordellSearch(H);const labels=[];
+  pts.forEach(([p,q,r])=>{const x=p/q,y=r/Math.pow(q,3);const lab=q===1?String(p):p+'/'+q;labels.push(lab);
+    if(x>x1){el('path',{d:`M${W-R-30},${sy(0)-60} l22,0 l-6,-5 m6,5 l-6,5`,stroke:css('--gold2'),fill:'none','stroke-width':2},svg);txt(svg,W-R-34,sy(0)-66,'x = 8, y = ±181 (off the chart)',{'text-anchor':'end',fill:css('--gold2'),'font-size':12});return}
+    [y,-y].forEach(yy=>el('circle',{cx:sx(x),cy:sy(yy),r:5.5,fill:q>1?css('--ai'):css('--gold')},svg));
+    if(q>1)txt(svg,sx(x)+8,sy(y)-8,`(7/9, ±173/243)`,{fill:css('--ai'),'font-size':12})});
+  // search-progress strip
+  const sy2=Ht+28;txt(svg,L,sy2-8,'x-values found so far',{'font-size':11});
+  labels.sort((a,b)=>eval(a)-eval(b)).forEach((l,i)=>{const x=L+i*78;el('rect',{x,y:sy2,width:70,height:24,rx:5,fill:css('--panel'),stroke:l.includes('/')?css('--ai'):css('--gold')},svg);txt(svg,x+35,sy2+16,'x = '+l,{'text-anchor':'middle',fill:css('--ink'),'font-size':12})});
+  document.getElementById('mhH').textContent=H;
+  const checked=H*(2*H+1);
+  document.getElementById('mordellNote').innerHTML=`Checked every fraction x = p/q with |p|, q ≤ ${H} (about ${checked.toLocaleString()} candidates). ${pts.length/1} points found.`+(H>=9?' A computer search far beyond this finds nothing new, but only an effective bound turns “nothing found” into “nothing exists”.':'');
+}
+const mhS=document.getElementById('mhSlider');mhS.oninput=()=>drawMordell(+mhS.value);drawMordell(5);
+
+/* ---------- Roth chart ---------- */
+const ROTH={"sqrt2": [[0.301, 1.067, "3", "2"], [0.699, 1.847, "7", "5"], [1.079, 2.61, "17", "12"], [1.462, 3.376, "41", "29"], [1.845, 4.142, "99", "70"], [2.228, 4.907, "239", "169"], [2.611, 5.673, "577", "408"], [2.993, 6.438, "1393", "985"], [3.376, 7.204, "3363", "2378"], [3.759, 7.97, "8119", "5741"], [4.142, 8.735, "19601", "13860"], [4.525, 9.501, "47321", "33461"], [4.907, 10.266, "114243", "80782"], [5.29, 11.032, "275807", "195025"], [5.673, 11.797, "665857", "470832"], [6.056, 12.563, "1607521", "1136689"], [6.438, 13.328, "3880899", "2744210"], [6.821, 14.094, "9369319", "6625109"], [7.204, 14.859, "", ""], [7.587, 15.625, "", ""], [7.97, 16.391, "", ""], [8.352, 17.156, "", ""], [8.735, 17.922, "", ""], [9.118, 18.687, "", ""], [9.501, 19.453, "", ""], [9.883, 20.218, "", ""], [10.266, 20.984, "", ""], [10.649, 21.749, "", ""], [11.032, 22.515, "", ""], [11.415, 23.281, "", ""], [11.797, 24.046, "", ""], [12.18, 24.812, "", ""], [12.563, 25.577, "", ""], [12.946, 26.343, "", ""], [13.328, 27.108, "", ""], [13.711, 27.874, "", ""], [14.094, 28.639, "", ""], [14.477, 29.405, "", ""], [14.859, 30.171, "", ""], [15.242, 30.936, "", ""], [15.625, 31.702, "", ""], [16.008, 32.467, "", ""], [16.391, 33.233, "", ""], [16.773, 33.998, "", ""], [17.156, 34.764, "", ""], [17.539, 35.529, "", ""], [17.922, 36.295, "", ""], [18.304, 37.06, "", ""], [18.687, 37.826, "", ""], [19.07, 38.592, "", ""], [19.453, 39.357, "", ""], [19.836, 40.123, "", ""], [20.218, 40.888, "", ""], [20.601, 41.654, "", ""], [20.984, 42.419, "", ""], [21.367, 43.185, "", ""], [21.749, 43.95, "", ""], [22.132, 44.716, "", ""], [22.515, 45.482, "", ""], [22.898, 46.247, "", ""], [23.281, 47.013, "", ""], [23.663, 47.778, "", ""], [24.046, 48.544, "", ""], [24.429, 49.309, "", ""], [24.812, 50.075, "", ""], [25.194, 50.84, "", ""], [25.577, 51.606, "", ""], [25.96, 52.371, "", ""], [26.343, 53.137, "", ""], [26.726, 53.903, "", ""], [27.108, 54.668, "", ""], [27.491, 55.434, "", ""], [27.874, 56.199, "", ""], [28.257, 56.965, "", ""], [28.639, 57.73, "", ""], [29.022, 58.496, "", ""], [29.405, 59.261, "", ""], [29.788, 60.027, "", ""], [30.171, 60.793, "", ""]], "cbrt2": [[0.477, 1.134, "4", "3"], [0.602, 2.003, "5", "4"], [1.362, 3.023, "29", "23"], [1.431, 3.179, "34", "27"], [1.699, 4.103, "63", "50"], [2.356, 5.038, "286", "227"], [2.442, 5.171, "349", "277"], [2.702, 6.382, "635", "504"], [3.634, 7.342, "5429", "4309"], [3.682, 8.564, "6064", "4813"], [4.855, 9.777, "90325", "71691"], [4.884, 10.82, "96389", "76504"], [5.923, 12.307, "1054215", "836731"], [6.243, 12.722, "2204819", "1749966"], [6.413, 13.503, "3259034", "2586697"], [7.083, 15.267, "", ""], [8.17, 16.715, "", ""], [8.488, 17.561, "", ""], [9.03, 18.544, "", ""], [9.389, 19.02, "", ""], [9.546, 19.685, "", ""], [10.114, 20.916, "", ""], [10.745, 21.77, "", ""], [10.836, 22.032, "", ""], [11.094, 22.606, "", ""], [11.501, 24.169, "", ""], [12.659, 25.815, "", ""], [13.146, 27.414, "", ""], [14.237, 28.533, "", ""], [14.271, 29.75, "", ""], [15.473, 31.532, "", ""], [15.959, 32.115, "", ""], [16.081, 32.84, "", ""], [16.759, 36.245, "", ""], [19.486, 39.239, "", ""], [19.487, 39.313, "", ""], [19.788, 40.354, "", ""], [20.528, 41.393, "", ""], [20.601, 41.469, "", ""], [20.867, 43.821, "", ""], [22.952, 46.055, "", ""], [22.955, 46.447, "", ""], [23.431, 47.274, "", ""], [23.799, 48.254, "", ""], [24.446, 49.913, "", ""], [25.455, 51.454, "", ""], [25.946, 52.342, "", ""], [26.312, 53.014, "", ""], [26.698, 55.02, "", ""], [28.315, 56.832, "", ""], [28.325, 57.088, "", ""], [28.621, 57.504, "", ""], [28.799, 58.178, "", ""], [29.363, 59.611, "", ""], [30.225, 60.867, "", ""], [30.555, 61.52, "", ""], [30.947, 62.877, "", ""], [31.92, 64.528, "", ""], [32.534, 65.261, "", ""], [32.629, 65.853, "", ""], [33.209, 67.288, "", ""], [34.07, 68.967, "", ""], [34.858, 69.989, "", ""], [34.923, 70.202, "", ""], [35.193, 70.865, "", ""], [35.597, 71.593, "", ""], [35.976, 72.94, "", ""]], "pi": [[0.845, 2.898, "22", "7"], [2.025, 4.08, "333", "106"], [2.053, 6.574, "355", "113"], [4.52, 9.238, "103993", "33102"], [4.521, 9.479, "104348", "33215"], [4.822, 9.912, "208341", "66317"], [4.998, 10.535, "312689", "99532"], [5.424, 11.06, "833719", "265381"], [5.562, 11.793, "1146408", "364913"], [6.134, 12.394, "4272943", "1360120"], [6.237, 13.655, "5419351", "1725033"], [7.407, 15.237, "", ""], [7.722, 15.785, "", ""], [7.894, 16.107, "", ""], [8.117, 16.713, "", ""], [8.532, 17.513, "", ""], [8.909, 18.259, "", ""], [9.293, 19.118, "", ""], [9.676, 19.505, "", ""], [9.826, 21.582, "", ""], [11.754, 23.911, "", ""], [12.058, 24.502, "", ""], [12.233, 24.705, "", ""], [12.455, 26.112, "", ""], [13.648, 27.793, "", ""], [14.135, 29.42, "", ""], [15.259, 30.632, "", ""], [15.291, 31.313, "", ""], [15.984, 32.341, "", ""], [16.327, 33.474, "", ""], [17.136, 35.063, "", ""], [17.926, 37.851, "", ""], [19.922, 39.995, "", ""], [19.926, 40.391, "", ""], [20.402, 41.201, "", ""], [20.77, 42.369, "", ""], [21.578, 43.68, "", ""], [22.077, 44.922, "", ""], [22.803, 45.917, "", ""], [22.878, 46.058, "", ""], [23.143, 47.109, "", ""], [23.959, 48.874, "", ""], [24.87, 49.838, "", ""], [24.92, 50.775, "", ""], [25.817, 51.827, "", ""], [25.869, 52.245, "", ""], [26.33, 53.201, "", ""], [26.854, 54.613, "", ""], [27.718, 55.621, "", ""], [27.773, 56.078, "", ""], [28.233, 56.822, "", ""], [28.362, 56.985, "", ""], [28.603, 58.328, "", ""], [29.703, 59.621, "", ""], [29.736, 59.904, "", ""], [30.021, 60.297, "", ""], [30.202, 61.026, "", ""], [30.766, 61.867, "", ""], [30.871, 62.02, "", ""], [31.122, 63.205, "", ""], [32.055, 64.379, "", ""], [32.103, 64.556, "", ""], [32.38, 65.292, "", ""], [32.783, 65.756, "", ""], [32.928, 66.717, "", ""], [33.755, 67.81, "", ""], [33.815, 67.943, "", ""], [34.087, 68.949, "", ""], [34.83, 70.079, "", ""], [35.169, 70.774, "", ""], [35.56, 71.732, "", ""]], "e": [[0.477, 1.287, "8", "3"], [0.602, 1.499, "11", "4"], [0.845, 2.398, "19", "7"], [1.505, 3.33, "87", "32"], [1.591, 3.477, "106", "39"], [1.851, 4.552, "193", "71"], [2.667, 5.646, "1264", "465"], [2.729, 5.756, "1457", "536"], [3.0, 6.958, "2721", "1001"], [3.932, 8.171, "23225", "8544"], [3.98, 8.258, "25946", "9545"], [4.257, 9.558, "49171", "18089"], [5.28, 10.865, "517656", "190435"], [5.319, 10.938, "566827", "208524"], [5.601, 12.317, "1084483", "398959"], [6.699, 13.702, "13580623", "4996032"], [6.732, 13.764, "14665106", "5394991"], [7.017, 15.21, "", ""], [8.179, 16.661, "", ""], [8.208, 16.715, "", ""], [8.494, 18.22, "", ""], [9.712, 19.728, "", ""], [9.738, 19.776, "", ""], [10.026, 21.332, "", ""], [11.294, 22.89, "", ""], [11.317, 22.934, "", ""], [11.606, 24.535, "", ""], [12.918, 26.139, "", ""], [12.939, 26.179, "", ""], [13.23, 27.822, "", ""], [14.582, 29.467, "", ""], [14.601, 29.503, "", ""], [14.893, 31.184, "", ""], [16.282, 32.866, "", ""], [16.3, 32.9, "", ""], [16.592, 34.616, "", ""], [18.015, 36.333, "", ""], [18.032, 36.364, "", ""], [18.325, 38.112, "", ""], [19.78, 39.861, "", ""], [19.795, 39.89, "", ""], [20.088, 41.668, "", ""], [21.573, 43.447, "", ""], [21.587, 43.474, "", ""], [21.881, 45.28, "", ""], [23.393, 47.087, "", ""], [23.406, 47.112, "", ""], [23.7, 48.945, "", ""], [25.238, 50.778, "", ""], [25.251, 50.802, "", ""], [25.545, 52.659, "", ""], [27.108, 54.517, "", ""], [27.12, 54.54, "", ""], [27.415, 56.421, "", ""], [29.0, 58.302, "", ""], [29.011, 58.324, "", ""], [29.307, 60.227, "", ""], [30.915, 62.13, "", ""], [30.925, 62.151, "", ""], [31.221, 64.075, "", ""], [32.849, 66.0, "", ""], [32.859, 66.02, "", ""], [33.155, 67.964, "", ""], [34.804, 69.909, "", ""], [34.813, 69.928, "", ""], [35.11, 71.892, "", ""]], "liouville": [[0.954, 2.955, "1", "9"], [2.0, 6.0, "11", "100"], [3.996, 8.037, "1090", "9909"], [4.0, 9.046, "1101", "10009"], [5.041, 11.041, "12100", "109999"], [6.0, 24.0, "110001", "1000000"], [18.0, 36.051, "", ""], [18.0, 36.959, "", ""], [18.954, 38.954, "", ""], [19.959, 39.963, "", ""], [20.0, 42.0, "", ""], [22.0, 45.045, "", ""], [23.041, 47.041, "", ""], [24.0, 120.0, "", ""]]};
+const RNAME={sqrt2:'√2 (algebraic, degree 2)',cbrt2:'∛2 (algebraic, degree 3)',e:'e (not algebraic)',pi:'π (not algebraic)',liouville:'Liouville’s number Σ10^(−n!) (not algebraic)'};
+function drawRoth(k){const svg=document.getElementById('rothChart');svg.innerHTML='';const W=600,H=380,L=46,R=14,T=14,B=40,XM=36,YM=90;
+  const sx=x=>L+x/XM*(W-L-R),sy=y=>H-B-Math.min(y,YM)/YM*(H-T-B);
+  for(let y=0;y<=YM;y+=15){el('line',{x1:L,x2:W-R,y1:sy(y),y2:sy(y),stroke:css('--line')},svg);txt(svg,L-6,sy(y)+4,y,{'text-anchor':'end','font-size':11})}
+  for(let x=0;x<=XM;x+=6)txt(svg,sx(x),H-B+16,'10'+(x?String(x).split('').map(d=>SUP[d]).join(''):'⁰'),{'text-anchor':'middle','font-size':11});
+  txt(svg,sx(XM),H-6,'size of denominator q →',{'text-anchor':'end','font-size':11});
+  txt(svg,L+4,T+10,'digits correct ↑',{'font-size':11});
+  [[2,'error 1/q²  (always achievable)',css('--gold')],[2.5,'error 1/q^2.5',css('--human')]].forEach(([s,l,c])=>{
+    el('line',{x1:sx(0),y1:sy(0),x2:sx(Math.min(XM,YM/s)),y2:sy(Math.min(XM*s,YM)),stroke:c,'stroke-width':1.4,'stroke-dasharray':'6 4'},svg);
+    txt(svg,sx(Math.min(XM,YM/s))-4,sy(Math.min(XM*s,YM))+(s>2?-6:14),l,{'text-anchor':'end',fill:c,'font-size':11})});
+  ROTH[k].forEach(([x,y,p,q])=>{el('circle',{cx:sx(x),cy:sy(y),r:y>YM?6:4,fill:y>2.3*x+1.2?css('--ai'):css('--ink')},svg);
+    if(p&&(y>2.3*x+0.9)&&x>1)txt(svg,sx(x)+8,sy(y)+4,p+'/'+q,{fill:css('--ai'),'font-size':11});
+    if(y>YM)txt(svg,sx(x)+8,sy(YM)+14,`↑ ${Math.round(y)} digits`,{fill:css('--ai'),'font-size':11})});
+  document.getElementById('rothNote').innerHTML=`${RNAME[k]}: each dot is a best approximation p/q (continued fraction). `+
+   (k==='liouville'?'Liouville built this number in 1844 so that fractions approximate it absurdly well. That proves it is not algebraic.':k==='pi'?'355/113 stands out, but π is not algebraic, so Roth says nothing about it.':'Roth: only finitely many dots can lie above the red line, but the theorem can’t tell you where the last one is.');}
+pills('data-ra',drawRoth);drawRoth('cbrt2');
+
+/* ---------- Vojta dictionary ---------- */
+(function(){const svg=document.getElementById('vojtaChart');
+  const rows=[['a complex function f','a fraction (rational point) x'],['radius r → ∞','height of x → ∞'],['f takes the value a','x ≡ a mod a prime p'],['f comes close to a','x is close to a (Roth)'],['Nevanlinna’s Second Main Theorem (proved 1925)','Vojta’s conjecture (open … until now?)'],['ramification term','the radical in abc']];
+  txt(svg,150,26,'Complex analysis',{'text-anchor':'middle',fill:css('--gold2'),'font-size':15,'font-weight':600});
+  txt(svg,450,26,'Number theory',{'text-anchor':'middle',fill:css('--gold2'),'font-size':15,'font-weight':600});
+  rows.forEach(([a,b],i)=>{const y=50+i*62;const hi=i===4;
+    [[10,a],[310,b]].forEach(([x,s])=>{el('rect',{x,y,width:280,height:48,rx:8,fill:css('--panel'),stroke:hi?css('--gold'):css('--line'),'stroke-width':hi?2:1},svg);
+      const words=s.split(' ');let l1='',l2='';words.forEach(w=>{if((l1+' '+w).length<34&&!l2)l1+=(l1?' ':'')+w;else l2+=(l2?' ':'')+w});
+      txt(svg,x+140,y+(l2?20:29),l1,{'text-anchor':'middle',fill:css('--ink'),'font-size':13});if(l2)txt(svg,x+140,y+38,l2,{'text-anchor':'middle',fill:css('--ink'),'font-size':13})});
+    txt(svg,300,y+29,'↔',{'text-anchor':'middle',fill:css('--gold'),'font-size':16})});
+})();
+
+/* ---------- Zilber–Pink toy ---------- */
+function drawZP(N){const svg=document.getElementById('zpChart');svg.innerHTML='';const S=140,cx=200,cy=200;const X=x=>cx+x*S,Y=y=>cy-y*S;
+  el('line',{x1:X(-1.35),x2:X(2.35),y1:Y(0),y2:Y(0),stroke:css('--line')},svg);el('line',{x1:X(0),x2:X(0),y1:Y(1.3),y2:Y(-1.3),stroke:css('--line')},svg);
+  el('circle',{cx:X(0),cy:Y(0),r:S,fill:'none',stroke:css('--gold'),'stroke-width':1.3,opacity:.7},svg);
+  el('circle',{cx:X(1),cy:Y(0),r:S,fill:'none',stroke:css('--ai'),'stroke-width':1.3,'stroke-dasharray':'5 4'},svg);
+  txt(svg,X(0),Y(0)+16,'0',{'font-size':11});txt(svg,X(1),Y(0)+16,'1',{'font-size':11});
+  txt(svg,X(-1.3),Y(1.25),'|z| = 1: roots of unity live here',{fill:css('--gold2'),'font-size':12});
+  txt(svg,X(2.33),Y(-1.2),'|1 − z| = 1',{fill:css('--ai'),'font-size':12,'text-anchor':'end'});
+  const pts=new Map();for(let n=1;n<=N;n++)for(let k=0;k<n;k++){if(gcd(k,n)!==1)continue;pts.set(n+':'+k,[Math.cos(2*Math.PI*k/n),Math.sin(2*Math.PI*k/n),n])}
+  let count=0;pts.forEach(([x,y,n])=>{count++;const sol=n===6;el('circle',{cx:X(x),cy:Y(y),r:sol?7:2.6,fill:sol?css('--ok'):css('--gold'),opacity:sol?1:.85},svg)});
+  if(N>=6){[[1,'ζ = e^{iπ/3}'],[-1,'1 − ζ = e^{−iπ/3}']].forEach(([s,l])=>txt(svg,X(0.5)+12,Y(s*Math.sqrt(3)/2)+(s>0?-8:18),s>0?'ζ = e^(iπ/3)':'1 − ζ = e^(−iπ/3)',{fill:css('--ok'),'font-size':13,'font-weight':600}))}
+  txt(svg,X(-1.3),390,`${count} roots of unity plotted. Pairs with ζ₁ + ζ₂ = 1: ${N>=6?'exactly one, {e^(iπ/3), e^(−iπ/3)}':'none yet'}.`,{'font-size':12,fill:css('--ink')});
+  document.getElementById('zpN').textContent=N}
+const zpS=document.getElementById('zpSlider');zpS.oninput=()=>drawZP(+zpS.value);drawZP(12);
+
+/* ---------- integers vs polynomials ---------- */
+(function(){const svg=document.getElementById('analogyChart');
+  const rows=[['The integers ℤ','Polynomials over 𝔽ₚ'],['primes 2, 3, 5, 7, …','irreducibles t, t+1, t²+t+1, …'],['Riemann’s ζ(s)','zeta function of a curve'],['RH: open for 167 years','RH: proved (Weil 1940s, Deligne 1974)'],['a curve over … ? (“𝔽₁”)','a curve over the field 𝔽ₚ'],['Langlands: mostly open','Langlands: proved via shtukas'],['absolute shtuka?  ← item 6','Drinfeld’s shtukas (1974)']];
+  rows.forEach(([a,b],i)=>{const y=12+i*60;const hd=i===0;const last=i===rows.length-1;
+    [[10,a,last?css('--ai'):css('--line')],[310,b,css('--line')]].forEach(([x,s,c])=>{
+      el('rect',{x,y,width:280,height:46,rx:8,fill:hd?'transparent':css('--panel'),stroke:hd?'none':c,'stroke-width':last&&x===10?2:1},svg);
+      txt(svg,x+140,y+28,s,{'text-anchor':'middle',fill:hd?css('--gold2'):css('--ink'),'font-size':hd?15:13,'font-weight':hd?600:400})});
+    if(!hd)txt(svg,300,y+29,'↔',{'text-anchor':'middle',fill:css('--gold'),'font-size':16})});
+})();
+
+/* ---------- elliptic curves mod p (Hasse–Weil) ---------- */
+const PR=[];{const s=new Uint8Array(3001);for(let i=2;i<=3000;i++){if(!s[i]){PR.push(i);for(let j=i*i;j<=3000;j+=i)s[j]=1}}}
+function apList(a,b){const out=[];const disc=4*a*a*a+27*b*b;
+  for(const p of PR){if(p<5||disc%p===0)continue;const sq=new Int8Array(p).fill(-1);sq[0]=0;for(let x=1;x<p;x++)sq[(x*x)%p]=1;
+    let s=0;for(let x=0;x<p;x++){const v=(((x*x%p)*x+a*x+b)%p+p)%p;s+=sq[v]}out.push([p,-s])}return out}
+let ecAB=[1,1],ecHistOn=false;
+function drawEC(){const svg=document.getElementById('ecChart');svg.innerHTML='';const [a,b]=ecAB;const d=apList(a,b);const W=600,H=380,L=50,R=14,T=14,B=34;
+  const cm=(a===0||b===0);
+  if(!ecHistOn){const sx=p=>L+p/3000*(W-L-R),sy=v=>H/2-8-v/120*(H/2-T-8);
+    [-100,-50,0,50,100].forEach(v=>{el('line',{x1:L,x2:W-R,y1:sy(v),y2:sy(v),stroke:css('--line')},svg);txt(svg,L-6,sy(v)+4,v,{'text-anchor':'end','font-size':11})});
+    [0,1000,2000,3000].forEach(p=>txt(svg,sx(p),H-10,p,{'text-anchor':'middle','font-size':11}));txt(svg,W-R,H-24,'prime p →',{'text-anchor':'end','font-size':11});
+    let up='',dn='';for(let i=0;i<=200;i++){const p=i*15;up+=(i?'L':'M')+sx(p)+','+sy(2*Math.sqrt(p));dn+=(i?'L':'M')+sx(p)+','+sy(-2*Math.sqrt(p))}
+    {let pg=[];for(let i=0;i<=200;i++){const p=i*15;pg.push(sx(p)+','+sy(2*Math.sqrt(p)))}for(let i=200;i>=0;i--){const p=i*15;pg.push(sx(p)+','+sy(-2*Math.sqrt(p)))}el('polygon',{points:pg.join(' '),fill:'rgba(229,180,84,.07)'},svg)}
+    el('path',{d:up,fill:'none',stroke:css('--gold'),'stroke-width':1.6},svg);el('path',{d:dn,fill:'none',stroke:css('--gold'),'stroke-width':1.6},svg);
+    d.forEach(([p,ap])=>el('circle',{cx:sx(p),cy:sy(ap),r:1.8,fill:css('--ai')},svg));
+    txt(svg,L+6,T+12,'(p + 1) − #points mod p',{'font-size':11,fill:css('--ink')});txt(svg,sx(2400),sy(2*Math.sqrt(2400))-8,'+2√p',{fill:css('--gold2'),'font-size':12});txt(svg,sx(2400),sy(-2*Math.sqrt(2400))+16,'−2√p',{fill:css('--gold2'),'font-size':12});
+    document.getElementById('ecNote').textContent=`${d.length} primes. Every blue dot stays inside the gold band |error| ≤ 2√p. That is Hasse’s theorem (1933), the Riemann Hypothesis for this curve, and exactly what Stepanov’s method proves by elementary means.`;
+  }else{const bins=24,cnt=new Array(bins).fill(0);d.forEach(([p,ap])=>{const t=ap/(2*Math.sqrt(p));cnt[Math.min(bins-1,Math.floor((t+1)/2*bins))]++});
+    const mx=Math.max(...cnt);const sx=t=>L+(t+1)/2*(W-L-R),sy=v=>H-B-v/mx*(H-B-T)*0.9;const bw=(W-L-R)/bins;
+    cnt.forEach((c,i)=>el('rect',{x:L+i*bw+1,y:sy(c),width:bw-2,height:H-B-sy(c),fill:css('--ai'),opacity:.8},svg));
+    if(!cm){let s='';for(let i=0;i<=100;i++){const t=-1+2*i/100;const dens=(2/Math.PI)*Math.sqrt(1-t*t);const v=dens*(2/bins)*d.length;s+=(i?'L':'M')+sx(t)+','+sy(v)}el('path',{d:s,fill:'none',stroke:css('--gold'),'stroke-width':2},svg)}
+    [-1,-.5,0,.5,1].forEach(t=>txt(svg,sx(t),H-12,t,{'text-anchor':'middle','font-size':11}));
+    txt(svg,L+6,T+12,'error ÷ 2√p: always between −1 and 1',{'font-size':11,fill:css('--ink')});
+    document.getElementById('ecNote').textContent=cm?'This curve has “complex multiplication”: half its errors are exactly 0, so the histogram has a spike instead of the Sato–Tate semicircle.':'Histogram of error/2√p. The gold curve is the Sato–Tate semicircle law, proved in 2008–11 by Taylor and collaborators.'}
+}
+pills('data-ec',v=>{ecAB=v.split(',').map(Number);drawEC()});
+document.getElementById('ecHist').onclick=e=>{ecHistOn=!ecHistOn;e.target.classList.toggle('on',ecHistOn);drawEC()};
+onShow[14]=drawEC;
+
+/* ---------- Skolem ---------- */
+const SK={berstel:{c:[4,-4,2],u:[0,0,1],t:'u(n+3) = 2u(n+2) − 4u(n+1) + 4u(n), starting 0, 0, 1',n:'Berstel’s sequence: zeros at n = 0, 1, 4, 6, 13 and 52, and provably never again. Nobody would guess the 52!'},
+  fib:{c:[1,1],u:[0,1],t:'u(n+2) = u(n+1) + u(n), starting 0, 1 (Fibonacci)',n:'Fibonacci: one zero at the start, then it grows and never returns.'},
+  period:{c:[-1,0],u:[0,1],t:'u(n+2) = −u(n), starting 0, 1',n:'Zeros at every even n: an arithmetic progression. Skolem’s theorem says zero sets are always “finite set + finitely many progressions”.'},
+  near:{c:[-2,1],u:[0,1],t:'u(n+2) = u(n+1) − 2u(n), starting 0, 1',n:'Never zero after the start, but |u| = 1 at n = 1, 2, 3, 5, 13 (Nagell, 1948; the Ramanujan–Nagell equation 2ⁿ − 7 = x²). Near misses like these are why the problem is hard.'}};
+function drawSk(k){const s=SK[k];const svg=document.getElementById('skChart');svg.innerHTML='';const NN=60;
+  const c=s.c.map(BigInt);const u=s.u.map(BigInt);const ord=c.length;while(u.length<=NN){let v=0n;for(let i=0;i<ord;i++)v+=c[i]*u[u.length-ord+i];u.push(v)}
+  const W=600,H=380,L=40,R=10,T=30,B=34;const sx=n=>L+(n+0.5)/(NN+1)*(W-L-R);const lg=v=>{if(v===0n)return 0;const a=v<0n?-v:v;const l=a.toString().length;return Math.sign(Number(v>0n?1:-1))*Math.log10(Number(a.toString().slice(0,15))*Math.pow(10,Math.max(0,l-15))+1)};
+  const vals=u.map(lg);const M=Math.max(4,...vals.map(Math.abs));const sy=v=>T+(H-T-B)/2-v/M*(H-T-B)/2;
+  el('line',{x1:L,x2:W-R,y1:sy(0),y2:sy(0),stroke:css('--muted')},svg);
+  const bw=(W-L-R)/(NN+1)-1.5;
+  vals.forEach((v,n)=>{if(u[n]===0n){el('circle',{cx:sx(n),cy:sy(0),r:6,fill:css('--gold')},svg);txt(svg,sx(n),sy(0)-12,n,{'text-anchor':'middle',fill:css('--gold2'),'font-size':12,'font-weight':600});return}
+    el('rect',{x:sx(n)-bw/2,y:Math.min(sy(0),sy(v)),width:bw,height:Math.max(1,Math.abs(sy(v)-sy(0))),fill:v>0?css('--ai'):css('--human'),opacity:.75},svg)});
+  [0,10,20,30,40,50,60].forEach(n=>txt(svg,sx(n),H-12,n,{'text-anchor':'middle','font-size':11}));
+  txt(svg,L,16,s.t,{fill:css('--ink'),'font-size':12.5});txt(svg,W-R,H-12,'n →',{'text-anchor':'end','font-size':11});
+  txt(svg,L+2,T+12,'+ size (log)',{'font-size':10});txt(svg,L+2,H-B-4,'− size (log)',{'font-size':10});
+  document.getElementById('skNote').textContent=s.n}
+pills('data-sk',drawSk);drawSk('berstel');
+
+/* ---------- the box: 41 Lean files ---------- */
+(function(){const F=[["AbcInequalityFields",89],["AbcInequalityRationals",51],["AbcInequalityRelative",72],["ArtinHolomorphy",62],["BogomolovMiyaokaYau",331],["BombieriLangConjecture",228],["BombieriLangHeights",428],["BombieriLangHypersurface",194],["ClassGroupsAndFields",142],["DedekindConjecture",26],["EffectiveFaltingsCosets",433],["EffectiveFaltings",124],["EffectiveMordell",123],["EffectiveMordellSharp",126],["EffectiveRidout",55],["EffectiveRoth",29],["EffectiveShafarevich",104],["EffectiveSubspace",77],["ErdosSzemeredi",65],["ExtendedRiemannHypothesis",16],["FourTermEquation",39],["FueterPolyaConjecture",284],["FueterPolyaExplicit",21],["HeightConjecture",312],["LangSilvermanConjecture",381],["MordellPlaneCurves",72],["PolynomialValues",58],["SerreUniformityQuestion",113],["ShafarevichVarieties",245],["SharpMordellConjecture",787],["SkolemPositivity",215],["SkolemProblem",183],["SzpiroConjecture",195],["SzpiroConjectureSharp",255],["TorsionConjecture",90],["UniformBombieriLang",104],["UniformMordellCount",75],["UniformMordellCountSharp",118],["VojtaConjecture",390],["ZilberPinkConjecture",315],["ZilberPinkHeights",397]];
+  const fam=n=>/Abc|Szpiro/.test(n)?0:/Roth|Ridout|Subspace/.test(n)?1:/Mordell|Faltings|Shafarevich/.test(n)?2:/Vojta|BombieriLang/.test(n)?3:/ZilberPink/.test(n)?4:/Riemann|Artin|Dedekind/.test(n)?5:6;
+  const FN=['abc & Szpiro','Roth & subspace','Mordell, Faltings, Shafarevich','Vojta & Bombieri–Lang','Zilber–Pink','ERH, Artin, Dedekind','other corollaries'];
+  const FC=['--gold','--gold2','--ok','--ai','#c792ea','--human','--muted'].map(v=>v.startsWith('--')?css(v):v);
+  F.sort((a,b)=>fam(a[0])-fam(b[0])||b[1]-a[1]);
+  const svg=document.getElementById('boxChart');const W=600,H=420,L=40,B=150,T=10;const bw=(W-L-6)/F.length;const sy=v=>H-B-v/800*(H-B-T);
+  [0,200,400,600,800].forEach(v=>{el('line',{x1:L,x2:W,y1:sy(v),y2:sy(v),stroke:css('--line')},svg);txt(svg,L-5,sy(v)+4,v,{'text-anchor':'end','font-size':10})});
+  txt(svg,L+4,T+8,'lines of Lean per file',{'font-size':11});
+  const note=document.getElementById('boxNote');
+  F.forEach(([n,l],i)=>{const x=L+i*bw+1;const r=el('rect',{x,y:sy(l),width:bw-2,height:H-B-sy(l),fill:FC[fam(n)],rx:1.5,style:'cursor:pointer'},svg);
+    el('title',{},r).textContent=n+'.lean · '+l+' lines';
+    const t=el('text',{x:x+bw/2,y:H-B+8,transform:`rotate(60 ${x+bw/2} ${H-B+8})`,fill:css('--muted'),'font-size':7.5},svg);t.textContent=n;
+    r.onmouseenter=r.onclick=()=>{note.innerHTML=`<b>${n}.lean</b>: ${l} lines, ending in <code>theorem statement : Statement := sorry</code>`}});
+  const lg=el('g',{},svg);FN.forEach((f,i)=>{const x=L+(i%3)*190,y=H-38+Math.floor(i/3)*14;el('rect',{x,y:y-8,width:9,height:9,fill:FC[i]},lg);txt(lg,x+13,y,f,{'font-size':10.5})});
+  txt(svg,W,H-2,'grouped by our reading of the file names',{'text-anchor':'end','font-size':9.5});
+})();
+
+/* ---------- tower ---------- */
+function drawTower(mode){const svg=document.getElementById('towerChart');svg.innerHTML='';const W=600,H=380,L=190,R=20,T=20;
+  const items=[['googol, 10¹⁰⁰',101],['atoms in universe ≈ 10⁸⁰',81],['2^90',28],['2^(2^90)',3.73e26],['K = 2^(2^(2^90))',null]];
+  const lgDigits=[Math.log10(101),Math.log10(81),Math.log10(28),Math.log10(3.73e26),26.57+ 0*0]; // log10(#digits); for K: #digits ≈ 0.301·2^(2^90), log10 ≈ 3.73e26
+  lgDigits[4]=3.73e26;
+  const val=mode===1?lgDigits:lgDigits.map(v=>Math.log10(v));
+  const XM=mode===1?30:30;const sx=v=>L+Math.min(v,XM)/XM*(W-L-R);
+  for(let x=0;x<=XM;x+=5){el('line',{x1:sx(x),x2:sx(x),y1:T,y2:H-50,stroke:css('--line')},svg);txt(svg,sx(x),H-34,x,{'text-anchor':'middle','font-size':11})}
+  txt(svg,(L+W)/2,H-12,mode===1?'log₁₀ (number of digits)':'log₁₀ log₁₀ (number of digits)',{'text-anchor':'middle','font-size':12,fill:css('--ink')});
+  items.forEach(([n],i)=>{const y=T+18+i*62;const v=val[i];const over=v>XM;
+    txt(svg,L-10,y+22,n,{'text-anchor':'end',fill:css('--ink'),'font-size':12.5});
+    el('rect',{x:L,y,width:Math.max(2,sx(v)-L),height:34,rx:4,fill:i===4?css('--ai'):i===3?css('--gold2'):css('--gold'),opacity:.85},svg);
+    if(over){el('path',{d:`M${W-R-4},${y+4} l14,13 l-14,13`,fill:'none',stroke:css('--ink'),'stroke-width':2},svg);
+      txt(svg,W-R-10,y-6,'≈ 3.7 × 10²⁶: this bar would be ~10²⁵ times wider than the screen',{'text-anchor':'end',fill:css('--ai'),'font-size':11})}
+    else txt(svg,sx(v)+6,y+22,v<10?v.toFixed(2):v.toFixed(1),{fill:css('--muted'),'font-size':11})});
+  document.getElementById('towerNote').textContent=mode===1?'Each bar is the number of digits, on a log scale. The last bar doesn’t fit, even on this scale.':'Take the logarithm once more and K finally fits on the screen, still dwarfing everything else.'}
+pills('data-tw',v=>drawTower(+v));drawTower(1);
+
+/* ---------- Nov vs Dec ---------- */
+(function(){const svg=document.getElementById('cmpChart');const W=600,H=400,L=190,R=40,T=20;const sx=v=>L+(v<=0?0:Math.log10(v))/8*(W-L-R);
+  for(let k=0;k<=8;k+=2){el('line',{x1:sx(Math.pow(10,k)),x2:sx(Math.pow(10,k)),y1:T,y2:H-46,stroke:css('--line')},svg);txt(svg,sx(Math.pow(10,k)),H-28,'10'+(k?SUP[k]:'⁰'),{'text-anchor':'middle','font-size':11})}
+  const rows=[['20 Nov · RH proof',17e6,'--ai','17,000,000'],['25 Nov · shorter RH proof',76e3,'--ai','≈ 76,000'],['7 Dec · statements',7424,'--gold','7,424'],['7 Dec · proofs',0,'--human','0 so far (“soon”)']];
+  rows.forEach(([n,v,c,lab],i)=>{const y=T+20+i*80;txt(svg,L-10,y+22,n,{'text-anchor':'end',fill:css('--ink'),'font-size':13});
+    if(v>0)el('rect',{x:L,y,width:sx(v)-L,height:34,rx:4,fill:css(c),opacity:.85},svg);else el('rect',{x:L,y,width:W-L-R,height:34,rx:4,fill:'none',stroke:css(c),'stroke-dasharray':'5 5'},svg);
+    txt(svg,v>0?sx(v)+6:L+12,y+22,lab,{fill:v>0?css('--muted'):css('--human'),'font-size':12})});
+  txt(svg,(L+W-R)/2,H-8,'lines of Lean (log scale)',{'text-anchor':'middle','font-size':12})})();
+
+/* ---------- start ---------- */
+if(location.search.includes('static'))document.body.classList.add('noanim');
+show(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+requestAnimationFrame(drawTitle);
+window.addEventListener('resize',()=>{drawTitle();if(cur===5)drawHits(hitN)});
+
+</script>
+</body>
+</html>
